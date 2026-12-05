@@ -41,7 +41,7 @@ button{padding:6px 10px;border:1px solid var(--ln);border-radius:6px;background:
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 const FEAT_MILL=true;
-const MLO=[["def","По проекту"],["none","Гладкий"],["classic","Классика (филёнка)"]];
+const MLO=[["def","По проекту"],["none","Гладкий"],["classic","Классика (филёнка)"],["flute","Радиусные пазы"]];
 
 const $=id=>document.getElementById(id);
 const COL={"Белый":0xf4f4f2,"Дуб":0xc9a46c,"Орех":0x6b4a33,"Графит":0x3a3d42,"Серый":0xa9adb0,"Зелёный":0x5f7a63};
@@ -113,6 +113,16 @@ function millFront(par,x,y,z,sx,sy,sz,m,t,key){
       box(i1,i1,sz-d,sx-2*i1,sy-2*i1,d*.55);
       box(i2,i2,sz-d,sx-2*i2,sy-2*i2,d*.85)}
     len=2*(sx+sy-4*fw)+2*(sx+sy-4*i2)
+  }else if(t==="flute"){
+    const n=cnt(sx,Math.max(30,MIL.pt)),w=sx/n,rf=w*.14,dd=Math.min(sz-3,Math.max(2,MIL.dp)),K=14;
+    const pts=[];
+    for(let i=0;i<n;i++){const x0=i*w;pts.push([x0,sz],[x0+rf,sz]);for(let k=1;k<K;k++){const u=k/K;pts.push([x0+rf+(w-rf)*u,sz-dd*Math.pow(Math.sin(Math.PI*u),.8)])}}
+    pts.push([sx,sz]);
+    const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(sx,0);
+    for(let i=pts.length-1;i>=0;i--)sh.lineTo(pts[i][0],pts[i][1]);
+    sh.lineTo(0,0);
+    const g=new THREE.ExtrudeGeometry(sh,{depth:sy,bevelEnabled:false});g.rotateX(Math.PI/2);g.translate(0,sy,0);
+    add(g,x,y,z);len=n*sy
   }else if(t==="vg"){
     const n=cnt(sx,Math.max(20,MIL.pt)),sw=(sx-(n-1)*gw)/n;
     box(0,0,0,sx,sy,sz-d);for(let i=0;i<n;i++)box(i*(sw+gw),0,sz-d,sw,sy,d);len=(n-1)*sy;
