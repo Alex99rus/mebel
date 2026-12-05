@@ -36,8 +36,9 @@ button{padding:6px 10px;border:1px solid var(--ln);border-radius:6px;background:
 <label>Шаг пазов/решётки<input id="mp" type="number" value="60" step="10" min="20"></label>
 <div id="secs"></div><div id="kt" style="display:none"><label>Ручки<select id="gola"><option value="off">Нет</option><option value="on">Профиль Gola (без ручек)</option></select></label><label>Планировка<select id="lay"><option value="s">Прямая</option><option value="l">Угловая (Г)</option></select></label><label id="ctl">Нижний угол<select id="cty"><option value="carousel">Карусель (книжка)</option><option value="drawers">Ящики (Space Corner)</option><option value="blind">Слепой угол</option><option value="two">Две тумбы + фальшпанель</option></select></label><label id="cul">Верхний угол<select id="cuy"><option value="wide">Широкий шкаф</option><option value="book">Книжка (Г-образный)</option></select></label><b>Размеры кухни</b><label>Осн. стена<input id="L1" type="number" step="50"></label><label>Бок. стена<input id="L2" type="number" step="50"></label><label>Верх столешницы<input data-k="ct" type="number" value="850" step="10"></label><label>Толщина столеш.<input data-k="ctt" type="number" value="38" step="2"></label><label>Глубина нижних<input data-k="dl" type="number" value="620" step="10"></label><label>Глубина верхних<input data-k="du" type="number" value="320" step="10"></label><label>Низ верхних<input data-k="ub" type="number" value="1400" step="10"></label><label>Высота верхних<input data-k="uh" type="number" value="720" step="10"></label><label>Высота холод.<input data-k="fh" type="number" value="1850" step="10"></label><label>Потолок<input data-k="ce" type="number" value="2500" step="10"></label><label>Угол (размер)<input data-k="cn" type="number" value="900" step="50"></label><label>Фальшпанель, мм<input data-k="fp" type="number" value="40" step="5"></label><label>Угол дверей в углу, °<input data-k="ca" type="number" value="165" step="5" min="30" max="175"></label><div id="kl"></div><div id="ku"></div><div id="kl2"></div><div id="ku2"></div></div><div style="color:var(--mut);font-size:12px;margin-top:10px">Клик по фасаду на модели открывает или закрывает его.</div><div id="parts"></div></div>
 <div id="view"><div id="cv"></div>
-<div id="bar"><button data-v="iso">3D</button><button data-v="front">Спереди</button><button data-v="side">Сбоку</button><button data-v="top">Сверху</button><button id="bd">Размеры</button></div></div>
+<div id="bar"><button data-v="iso">3D</button><button data-v="front">Спереди</button><button data-v="side">Сбоку</button><button data-v="top">Сверху</button><button id="bd">Размеры</button><button id="pdf">PDF</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 const FEAT_MILL=true;
@@ -208,6 +209,25 @@ function resize(){const W=box.clientWidth,H=box.clientHeight;R.setSize(W,H);cam.
 addEventListener("resize",resize);
 document.querySelectorAll("#side input,#side select").forEach(e=>e.oninput=build);
 $("secs").addEventListener("input",e=>{const el=e.target,c=SEC[+el.dataset.i];if(!c)return;c[el.dataset.f]=["ty","hg","dp","pt","df","ml"].includes(el.dataset.f)?el.value:+el.value;if(el.dataset.f==="ty"){if(c.ty==="mix"&&!c.dk)c.dk=3;syncSecs(SEC.length,true)}build()});
+
+$("pdf").onclick=async()=>{
+  if(!window.jspdf){alert("Библиотека PDF не загрузилась (нужен интернет)");return}
+  const V=[["iso","3D"],["front","Спереди"],["side","Сбоку"],["top","Сверху"]],imgs=[];
+  const wasDims=showDims;
+  for(const [v,t] of V){setView(v);R.render(S,cam);imgs.push(await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.src=R.domElement.toDataURL("image/png")}))}
+  setView("iso");R.render(S,cam);
+  const Wp=2480,Hp=1754,mk=()=>{const c=document.createElement("canvas");c.width=Wp;c.height=Hp;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,Wp,Hp);g.fillStyle="#111";return[c,g]};
+  const title=(KM?"Кухня":"Шкаф")+" — визуализация · "+new Date().toLocaleDateString("ru-RU");
+  const [c1,g1]=mk();g1.font="bold 54px Arial";g1.fillText(title,80,100);
+  const cw=(Wp-240)/2,ch=(Hp-300)/2;
+  imgs.forEach((im,i)=>{const x=80+(i%2)*(cw+80),y=160+Math.floor(i/2)*(ch+60),k=Math.min(cw/im.width,ch/im.height),w=im.width*k,h=im.height*k;
+    g1.strokeStyle="#ccc";g1.lineWidth=2;g1.strokeRect(x,y,cw,ch);g1.drawImage(im,x+(cw-w)/2,y+(ch-h)/2,w,h);g1.font="34px Arial";g1.fillStyle="#555";g1.fillText(V[i][1],x+16,y+44);g1.fillStyle="#111"});
+  const [c2,g2]=mk();g2.font="bold 54px Arial";g2.fillText("Материал и детали",80,100);g2.font="32px Arial";
+  const lines=$("parts").innerText.split("\n").filter(x=>x.trim());let y=170,x=80;
+  for(const ln of lines){g2.fillText(ln,x,y);y+=44;if(y>Hp-60){y=170;x+=820}}
+  const {jsPDF}=window.jspdf,pdf=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+  pdf.addImage(c1.toDataURL("image/jpeg",.92),"JPEG",0,0,297,210);pdf.addPage();pdf.addImage(c2.toDataURL("image/jpeg",.92),"JPEG",0,0,297,210);
+  pdf.save((KM?"kitchen":"wardrobe")+".pdf")};
 document.querySelectorAll("#bar button[data-v]").forEach(b=>b.onclick=()=>setView(b.dataset.v));
 $("bd").onclick=()=>{showDims=!showDims;$("bd").style.opacity=showDims?1:.5;G.traverse(o=>{if(o.userData.dim)o.visible=showDims})};
 const tmp=new THREE.Vector3();
