@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мебель: быстрая визуализация</title>
+<style>
+:root{--bg:#f1efea;--panel:#fff;--tx:#222;--mut:#777;--ln:#ddd;--ac:#2f6fed;--lbl:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1c1e;--panel:#2a2a2d;--tx:#eee;--mut:#999;--ln:#444;--lbl:#2a2a2d}}
+:root[data-theme="dark"]{--bg:#1c1c1e;--panel:#2a2a2d;--tx:#eee;--mut:#999;--ln:#444;--lbl:#2a2a2d}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif;display:flex}
+#side{width:320px;background:var(--panel);border-right:1px solid var(--ln);padding:14px;overflow:auto;flex:none}
+h1{font-size:16px;margin:0 0 10px}
+label{display:flex;justify-content:space-between;align-items:center;margin:6px 0;color:var(--mut)}
+input,select{width:110px;padding:5px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--tx)}
+#view{flex:1;position:relative;min-width:0}
+#cv{position:absolute;inset:0}
+.lb{position:absolute;transform:translate(-50%,-50%);background:var(--lbl);color:var(--tx);border:1px solid var(--ln);border-radius:4px;padding:1px 6px;font-size:12px;pointer-events:none;white-space:nowrap}
+#bar{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+button{padding:6px 10px;border:1px solid var(--ln);border-radius:6px;background:var(--panel);color:var(--tx);cursor:pointer}
+.sc{border-top:1px solid var(--ln);margin-top:8px;padding-top:6px}input[type=checkbox]{width:auto}.kr{display:flex;gap:4px;margin:4px 0}.kr select{width:auto;flex:1;min-width:0}.kr select+select{flex:none;width:92px;font-size:12px}.kr input{width:64px}#parts{font-size:12px;color:var(--mut);margin-top:12px;line-height:1.5}
+@media(max-width:700px){body{flex-direction:column-reverse}#side{width:100%;height:42%;border-right:0;border-top:1px solid var(--ln)}}
+</style></head><body>
+<div id="side"><div id="tabs" style="display:flex;gap:6px;margin-bottom:10px"><button data-m="w">Шкаф</button><button data-m="k">Кухня</button></div><h1>Параметры (мм)</h1>
+<label>Секций<input id="n" type="number" value="2" min="1" max="8"></label>
+<label>Ширина секции<input id="w" type="number" value="800" step="10"></label>
+<label>Высота<input id="h" type="number" value="2200" step="10"></label>
+<label>Глубина<input id="d" type="number" value="550" step="10"></label>
+<label>Толщина МДФ<input id="t" type="number" value="18" step="2"></label>
+<label>Цоколь<input id="p" type="number" value="100" step="10"></label>
+<label>Фасады<select id="hf"><option value="open">Открыты</option><option value="glass">Прозрачные</option><option value="hide">Скрыты</option><option value="closed">Закрыты</option></select></label>
+<label>Корпус<select id="c1"></select></label>
+<label>Фасады<select id="c2"></select></label>
+<label>Фрезеровка<select id="ml"></select></label>
+<label>Ширина рамки<input id="mw" type="number" value="70" step="5"></label>
+<label>Глубина фрез.<input id="md" type="number" value="6" step="1" min="1" max="12"></label>
+<label>Шаг пазов/решётки<input id="mp" type="number" value="60" step="10" min="20"></label>
+<div id="secs"></div><div id="kt" style="display:none"><label>Планировка<select id="lay"><option value="s">Прямая</option><option value="l">Угловая (Г)</option></select></label><b>Размеры кухни</b><label>Осн. стена<input id="L1" type="number" step="50"></label><label>Бок. стена<input id="L2" type="number" step="50"></label><label>Верх столешницы<input data-k="ct" type="number" value="850" step="10"></label><label>Толщина столеш.<input data-k="ctt" type="number" value="38" step="2"></label><label>Глубина нижних<input data-k="dl" type="number" value="620" step="10"></label><label>Глубина верхних<input data-k="du" type="number" value="320" step="10"></label><label>Низ верхних<input data-k="ub" type="number" value="1400" step="10"></label><label>Высота верхних<input data-k="uh" type="number" value="720" step="10"></label><label>Высота холод.<input data-k="fh" type="number" value="1850" step="10"></label><label>Потолок<input data-k="ce" type="number" value="2500" step="10"></label><label>Угол (размер)<input data-k="cn" type="number" value="900" step="50"></label><div id="kl"></div><div id="ku"></div><div id="kl2"></div><div id="ku2"></div></div><div style="color:var(--mut);font-size:12px;margin-top:10px">Клик по фасаду на модели открывает или закрывает его.</div><div id="parts"></div></div>
+<div id="view"><div id="cv"></div>
+<div id="bar"><button data-v="iso">3D</button><button data-v="front">Спереди</button><button data-v="side">Сбоку</button><button data-v="top">Сверху</button><button id="bd">Размеры</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const MLO=[["def","По проекту"],["none","Гладкий"],["frame","Рамка"],["arch","Рамка-арка"],["vg","Верт. пазы"],["hg","Гор. пазы"],["grid","Решётка"]];
+
+const $=id=>document.getElementById(id);
+const COL={"Белый":0xf4f4f2,"Дуб":0xc9a46c,"Орех":0x6b4a33,"Графит":0x3a3d42,"Серый":0xa9adb0,"Зелёный":0x5f7a63};
+const RALS="1000:BEBD7F,1001:C2B078,1002:C6A664,1003:E5BE01,1004:CDA434,1005:A98307,1006:E4A010,1007:DC9D00,1011:8A6642,1012:C7B446,1013:EAE6CA,1014:E1CC4F,1015:E6D690,1016:EDFF21,1017:F5D033,1018:F8F32B,1019:9E9764,1020:999950,1021:F3DA0B,1023:FAD201,1024:AEA04B,1027:9D9101,1028:F4A900,1032:D6AE01,1033:F3A505,1034:EFA94A,2000:ED760E,2001:C93C20,2002:CB2821,2003:FF7514,2004:F44611,2008:F75E25,2009:F54021,2010:D84B20,2011:EC7C26,2012:E55137,3000:AF2B1E,3001:A52019,3002:A2231D,3003:9B111E,3004:75151E,3005:5E2129,3007:412227,3009:642424,3011:781F19,3012:C1876B,3013:A12312,3014:D36E70,3015:EA899A,3016:B32821,3017:E63244,3018:D53032,3020:CC0605,3022:D95030,3027:C51D34,3031:B32428,4001:6D3F5B,4002:922B3E,4003:DE4C8A,4004:641C34,4005:6C4675,4006:A03472,4007:4A192C,4008:924E7D,4009:A18594,5000:354D73,5001:1F3438,5002:20214F,5003:1D1E33,5004:18171C,5005:1E2460,5007:3E5F8A,5008:26252D,5009:025669,5010:0E294B,5011:231A24,5012:3B83BD,5013:1E213D,5014:606E8C,5015:2271B3,5017:063971,5018:3F888F,5019:1B5583,5020:1D334A,5021:256D7B,5022:252850,5023:49678D,5024:5D9B9B,6000:316650,6001:287233,6002:2D572C,6003:424632,6004:1F3A3D,6005:2F4538,6006:3E3B32,6007:343B29,6008:39352A,6009:31372B,6010:35682D,6011:587246,6012:343E40,6013:6C7156,6014:47402E,6015:3B3C36,6016:1E5945,6017:4C9141,6018:57A639,6019:BDECB6,6020:2E3A23,6021:89AC76,6022:25221B,6024:308446,6025:3D642D,6026:015D52,6027:84C3BE,6028:2C5545,6029:20603D,6032:317F43,6033:497E76,6034:7FB5B5,7000:78858B,7001:8A9597,7002:7E7B52,7003:6C7059,7004:969992,7005:646B63,7006:6D6552,7008:6A5F31,7009:4D5645,7010:4C514A,7011:434B4D,7012:4E5754,7013:464531,7015:434750,7016:293133,7021:23282B,7022:332F2C,7023:686C5E,7024:474A51,7026:2F353B,7030:8B8C7A,7031:474B4E,7032:B8B799,7033:7D8471,7034:8F8B66,7035:D7D7D7,7036:7F7679,7037:7D7F7D,7038:B5B8B1,7039:6C6960,7040:9DA1AA,7042:8D948D,7043:4E5452,7044:CAC4B0,7045:909090,7046:82898F,7047:D0D0D0,8000:826C34,8001:955F20,8002:6C3B2A,8003:734222,8004:8E402A,8007:59351F,8008:6F4F28,8011:5B3A29,8012:592321,8014:382C1E,8015:633A34,8016:4C2F27,8017:45322E,8019:403A3A,8022:212121,8023:A65E2E,8024:79553D,8025:755C48,8028:4E3B31,9001:FDF4E3,9002:E7EBDA,9003:F4F4F4,9004:282828,9005:0A0A0A,9006:A5A5A5,9007:8F8F8F,9010:FFFFFF,9011:1C1C1C,9016:F6F6F6,9017:1E1E1E,9018:D7D7D7",RG={1:"RAL 1xxx жёлтые и бежевые",2:"RAL 2xxx оранжевые",3:"RAL 3xxx красные",4:"RAL 4xxx фиолетовые",5:"RAL 5xxx синие",6:"RAL 6xxx зелёные",7:"RAL 7xxx серые",8:"RAL 8xxx коричневые",9:"RAL 9xxx белые и чёрные"},RH={};
+RALS.split(",").forEach(e=>{const[c,h]=e.split(":");COL["RAL "+c]=parseInt(h,16);(RH[c[0]]=RH[c[0]]||[]).push("RAL "+c)});
+function fillSel(id){const el=$(id),b=Object.keys(COL).filter(k=>k.indexOf("RAL")!==0);const g0=document.createElement("optgroup");g0.label="Декоры";b.forEach(k=>g0.appendChild(new Option(k,k)));el.appendChild(g0);
+  for(const d in RG){const g=document.createElement("optgroup");g.label=RG[d];RH[d].forEach(k=>g.appendChild(new Option(k,k)));el.appendChild(g)}}
+function paintSel(){for(const id of["c1","c2"]){const v=COL[$(id).value];$(id).style.borderLeft="10px solid #"+(v===undefined?"ccc":v.toString(16).padStart(6,"0"))}}
+for(const id of["c1","c2"])fillSel(id);
+MLO.slice(1).forEach(([v,t])=>$("ml").add(new Option(t,v)));
+$("c1").value="Белый";$("c2").value="Дуб";paintSel();
+const box=$("cv"),view=$("view");
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});box.appendChild(R.domElement);
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,0.05,100);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;
+S.add(new THREE.HemisphereLight(0xffffff,0x888888,0.9));
+const dl=new THREE.DirectionalLight(0xffffff,0.7);dl.position.set(3,5,4);S.add(dl);
+const grid=new THREE.GridHelper(20,40,0x999999,0xbbbbbb);grid.material.opacity=.35;grid.material.transparent=true;S.add(grid);
+let G=null,labels=[],showDims=true,KM=false,AR={c:0,f:0,h:0,m:0,n:0};
+let MIL={def:"none",fw:70,dp:6,pt:60},MC="def";const OP={},ST={};let CK="";const isO=(k,d)=>{const v=OP[k]!==undefined?OP[k]:d;ST[k]=v;return v};
+const SEC=[];
+function syncSecs(n,f){
+  if(SEC.length===n&&!f)return;
+  while(SEC.length<n)SEC.push(Object.assign({},SEC[SEC.length-1]||{ty:"shelves",k:4,dk:0,dr:2,hg:"pair",dp:"auto",pt:"auto",df:"own"}));
+  SEC.length=n;
+  const T=[["shelves","Полки"],["mix","Полки + ящики"],["rod","Штанга + полка"],["pant","Пантограф"],["empty","Пусто"]];
+  $("secs").innerHTML=SEC.map((c,i)=>`<div class="sc"><b>Секция ${i+1}</b>
+<label>Наполнение<select data-i="${i}" data-f="ty">${T.map(([v,t])=>`<option value="${v}"${c.ty===v?" selected":""}>${t}</option>`).join("")}</select></label>
+<label>Полок<input type="number" data-i="${i}" data-f="k" value="${c.k}" min="0" max="12"></label>
+<label>Ящиков внизу<input type="number" data-i="${i}" data-f="dk" value="${c.dk}" min="0" max="8"></label>
+<label>Ящики<select data-i="${i}" data-f="dp">${[["auto","Как фасады"],["out","Выдвинуты"],["in","Задвинуты"]].map(([v,t])=>`<option value="${v}"${c.dp===v?" selected":""}>${t}</option>`).join("")}</select></label>
+<label>Фасады ящиков<select data-i="${i}" data-f="df">${[["own","Свои фасады"],["common","За общими фасадами"]].map(([v,t])=>`<option value="${v}"${c.df===v?" selected":""}>${t}</option>`).join("")}</select></label>
+<label>Фрезеровка<select data-i="${i}" data-f="ml">${MLO.map(([v,t])=>`<option value="${v}"${(c.ml||"def")===v?" selected":""}>${t}</option>`).join("")}</select></label>
+<label>Пантограф<select data-i="${i}" data-f="pt">${[["auto","Как фасады"],["down","Опущен"],["up","Поднят"]].map(([v,t])=>`<option value="${v}"${c.pt===v?" selected":""}>${t}</option>`).join("")}</select></label>
+<label>Фасадов<input type="number" data-i="${i}" data-f="dr" value="${c.dr}" min="0" max="8"></label>
+<label>Петли<select data-i="${i}" data-f="hg">${[["pair","Парами"],["left","Слева"],["right","Справа"]].map(([v,t])=>`<option value="${v}"${c.hg===v?" selected":""}>${t}</option>`).join("")}</select></label></div>`).join("");
+}
+const val=id=>+$(id).value;
+function milType(){const t=(!MC||MC==="def")?MIL.def:MC;return t==="none"?null:t}
+function millFront(par,x,y,z,sx,sy,sz,m,t,key){
+  if(sx<150||sy<150)return false;
+  const d=Math.max(1,Math.min(MIL.dp,sz-4)),fw=Math.max(15,Math.min(MIL.fw,Math.min(sx,sy)/4)),gw=6;
+  const lm=new THREE.LineBasicMaterial({color:0x000000,opacity:.35,transparent:true});
+  const add=(g,px,py,pz)=>{const me=new THREE.Mesh(g,m);me.position.set(px,py,pz);me.userData.key=key;par.add(me);const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,30),lm);e.position.copy(me.position);par.add(e)};
+  const box=(ox,oy,oz,w,h,dd)=>add(new THREE.BoxGeometry(w,h,dd),x+ox+w/2,y+oy+h/2,z+oz+dd/2);
+  const cnt=(L,p)=>Math.min(40,Math.max(2,Math.round((L+gw)/p)));
+  let len=0;
+  if(t==="frame"||t==="arch"){
+    box(0,0,0,sx,sy,sz-d);
+    const sh=new THREE.Shape(),ho=new THREE.Path(),iw=sx-2*fw,ih=sy-2*fw;
+    sh.moveTo(0,0);sh.lineTo(sx,0);sh.lineTo(sx,sy);sh.lineTo(0,sy);sh.lineTo(0,0);
+    ho.moveTo(fw,fw);ho.lineTo(fw+iw,fw);
+    if(t==="arch"&&ih>iw*.6){const rx=iw/2,ry=Math.min(rx,ih*.45);ho.lineTo(fw+iw,fw+ih-ry);ho.absellipse(sx/2,fw+ih-ry,rx,ry,0,Math.PI,false);ho.lineTo(fw,fw);len=2*(ih-ry)+iw+Math.PI*(rx+ry)/2}
+    else{ho.lineTo(fw+iw,fw+ih);ho.lineTo(fw,fw+ih);ho.lineTo(fw,fw);len=2*(iw+ih)}
+    sh.holes.push(ho);
+    add(new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:16}),x,y,z+sz-d);
+  }else if(t==="vg"){
+    const n=cnt(sx,Math.max(20,MIL.pt)),sw=(sx-(n-1)*gw)/n;
+    box(0,0,0,sx,sy,sz-d);for(let i=0;i<n;i++)box(i*(sw+gw),0,sz-d,sw,sy,d);len=(n-1)*sy;
+  }else if(t==="hg"){
+    const n=cnt(sy,Math.max(20,MIL.pt)),sh2=(sy-(n-1)*gw)/n;
+    box(0,0,0,sx,sy,sz-d);for(let i=0;i<n;i++)box(0,i*(sh2+gw),sz-d,sx,sh2,d);len=(n-1)*sx;
+  }else if(t==="grid"){
+    let p=Math.max(20,MIL.pt),nx=cnt(sx,p),ny=cnt(sy,p);
+    while(nx*ny>150){p*=1.3;nx=cnt(sx,p);ny=cnt(sy,p)}
+    const tw=(sx-(nx-1)*gw)/nx,th=(sy-(ny-1)*gw)/ny;
+    box(0,0,0,sx,sy,sz-d);for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)box(i*(tw+gw),j*(th+gw),sz-d,tw,th,d);len=(nx-1)*sy+(ny-1)*sx;
+  }else return false;
+  AR.m+=len;AR.n++;return true;
+}
+function build(){paintSel();MIL={def:$("ml").value,fw:+$("mw").value||70,dp:+$("md").value||6,pt:+$("mp").value||60};MC="def";
+  if(G){S.remove(G);G.traverse(o=>{o.geometry&&o.geometry.dispose()})}
+  labels.forEach(l=>l.el.remove());labels=[];AR={c:0,f:0,h:0,m:0,n:0};
+  G=new THREE.Group();G.scale.setScalar(.001);S.add(G);
+  const n=Math.max(1,Math.min(8,val("n")||1)),w=val("w"),h=val("h"),d=val("d"),t=val("t"),p=val("p"),mode=$("hf").value;syncSecs(n);
+  const m1=new THREE.MeshStandardMaterial({color:COL[$("c1").value]}),m2=new THREE.MeshStandardMaterial({color:COL[$("c2").value]});
+  if(mode==="glass"){m2.transparent=true;m2.opacity=.28;m2.depthWrite=false}
+  const hide=mode==="hide",open=mode==="open";
+  const parts={};
+  function P(x,y,z,sx,sy,sz,m,name,par=G){
+    const milled=(m===m2&&name.indexOf("Фасад")===0&&milType())?millFront(par,x,y,z,sx,sy,sz,m,milType(),CK):false;const g=new THREE.BoxGeometry(sx,sy,sz),me=new THREE.Mesh(g,m);me.position.set(x+sx/2,y+sy/2,z+sz/2);if(!milled)par.add(me);if(name.indexOf("Фасад")===0||name.indexOf("Пантограф")===0||name.indexOf("ящика")>0)me.userData.key=CK;
+    if(m===m1||m===m2){const q=[sx,sy,sz].sort((a,b)=>b-a);AR[q[2]<6?"h":(m===m1?"c":"f")]+=q[0]*q[1]/1e6}
+    if(!milled){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x000000,opacity:.35,transparent:true}));e.position.copy(me.position);par.add(e)}
+    const dm=[sx,sy,sz].map(Math.round).sort((a,b)=>b-a);const k=name+" "+dm[0]+"×"+dm[1]+(dm[2]>6?"×"+dm[2]:"");parts[k]=(parts[k]||0)+1;
+  }
+  const cd=d-18,bh=h-p;
+  for(let i=0;i<(KM?0:n);i++){const x=i*w,c=SEC[i];MC=c.ml||"def";
+    P(x,p,0,t,bh,cd,m1,"Бок");P(x+w-t,p,0,t,bh,cd,m1,"Бок");
+    P(x+t,h-t,0,w-2*t,t,cd,m1,"Верх");P(x+t,p,0,w-2*t,t,cd,m1,"Низ");
+    P(x+t,p+t,0,w-2*t,bh-2*t,4,m1,"Задняя стенка");
+    const ix=x+t,iw=w-2*t,y0=p+t,ih=bh-2*t,dh=200,dk=c.dk,dz=dk*dh;
+    let ay0=y0,ah=ih;
+    for(let j=0;j<dk;j++){const fy=y0+j*dh;CK="wr"+i+"_"+j;const behind=c.df==="common",pz=isO(CK,c.dp==="out"||(c.dp!=="in"&&(behind?isO("wd"+i,open):open)))?300:0;
+      if(!hide&&!behind){const fb=j===0?p+1.5:fy+1.5;P(x+1.5,fb,cd+pz,w-3,fy+dh-1.5-fb,18,m2,"Фасад ящика")};
+      P(ix+13,fy+20,40+pz,iw-26,16,cd-80,m1,"Дно ящика");
+      P(ix+13,fy+20,40+pz,16,dh-60,cd-80,m1,"Бок ящика");P(ix+iw-29,fy+20,40+pz,16,dh-60,cd-80,m1,"Бок ящика");
+      P(ix+29,fy+20,cd-56+pz,iw-58,dh-60,16,m1,"Задник ящика");
+    }
+    if(dk>0){P(ix,y0+dz,10,iw,t,cd-30,m1,"Полка");ay0=y0+dz+t;ah=ih-dz-t}
+    if(c.ty==="shelves"||c.ty==="mix")for(let j=1;j<=c.k;j++){const y=ay0+ah*j/(c.k+1)-t/2;P(ix,y,10,iw,t,cd-30,m1,"Полка")}
+    if(c.ty==="rod"){P(ix,ay0+ah-220,10,iw,t,cd-30,m1,"Полка");
+      const rg=new THREE.CylinderGeometry(12,12,iw,16);rg.rotateZ(Math.PI/2);
+      const rm=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:0xbbbbbb,metalness:.6,roughness:.4}));rm.position.set(ix+iw/2,ay0+ah-270,cd/2);G.add(rm);
+      const rk="Штанга "+Math.round(iw);parts[rk]=(parts[rk]||0)+1}
+    if(c.ty==="pant"){const ms=new THREE.MeshStandardMaterial({color:0xbbbbbb,metalness:.6,roughness:.4}),top=ay0+ah,key="wp"+i,dn=isO(key,c.pt==="down"||(c.pt!=="up"&&open)),yr=dn?Math.max(ay0+250,top-640):top-110,zr=dn?cd-110:cd/2-30,ym=top-t-20;
+      CK=key;P(ix+10,top-t-70,30,iw-20,70,70,ms,"Пантограф (механизм)");
+      const pg=new THREE.CylinderGeometry(12,12,iw-40,16);pg.rotateZ(Math.PI/2);
+      const pm=new THREE.Mesh(pg,new THREE.MeshStandardMaterial({color:0xbbbbbb,metalness:.6,roughness:.4}));pm.position.set(ix+iw/2,yr,zr);pm.userData.key=key;G.add(pm);
+      const arm=(xx,y1,z1,y2,z2)=>{const L=Math.hypot(y2-y1,z2-z1),a=new THREE.Mesh(new THREE.BoxGeometry(14,L,10),ms);a.position.set(xx+7,(y1+y2)/2,(z1+z2)/2);a.rotation.x=Math.atan2(z2-z1,y2-y1);a.userData.key=key;G.add(a)};
+      for(const xx of[ix+6,ix+iw-20])for(const off of[0,-65])arm(xx,ym+off,60,yr+off,zr);
+      parts["Пантограф"]=(parts["Пантограф"]||0)+1}
+    if(p>0)P(x,0,cd-76,w,p,16,m2,"Цоколь");
+    const dy=(dk>0&&c.df!=="common")?y0+dz+1.5:p+2;
+    const nd=Math.max(0,Math.min(8,Math.floor(c.dr)||0));CK="wd"+i;const dop=isO(CK,open);
+    if(!hide)for(let k=0;k<nd;k++){const dw=w/nd,dx=x+k*dw+1.5,w2=dw-3,left=c.hg==="left"||(c.hg!=="right"&&k%2===0);
+      if(!dop){P(dx,dy,cd,w2,h-2-dy,18,m2,"Фасад");continue}
+      const hx=left?dx:dx+w2,pv=new THREE.Group();pv.position.set(hx,0,cd);pv.rotation.y=left?-1.5:1.5;G.add(pv);
+      P(dx-hx,dy,0,w2,h-2-dy,18,m2,"Фасад",pv)}
+  }
+  let T=n*w,h2=h,d2=d;if(KM){const r=kitchen(P,m1,m2,hide,open,p,t);T=r.T;h2=r.H;d2=r.D}G.position.x=-T/2*.001;
+  const lm=new THREE.LineBasicMaterial({color:0x2f6fed});
+  function dim(a,b,txt){
+    const gm=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]);const ln=new THREE.Line(gm,lm);ln.userData.dim=1;ln.visible=showDims;G.add(ln);
+    const el=document.createElement("div");el.className="lb";el.textContent=txt+" мм";view.appendChild(el);
+    labels.push({el,v:new THREE.Vector3((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2)});
+  }
+  dim([0,0,d2+120],[T,0,d2+120],T);
+  dim([-120,0,d2],[-120,h2,d2],h2);
+  dim([T+120,0,0],[T+120,0,d2],d2);
+  $("parts").innerHTML="<b>Материал (площадь)</b><br>Корпус (МДФ): "+AR.c.toFixed(2)+" м²<br>Фасады и цоколь: "+(mode==="hide"?"— (фасады скрыты)":AR.f.toFixed(2)+" м²")+"<br>Задние стенки (4 мм): "+AR.h.toFixed(2)+" м²"+(AR.n?"<br>Фрезеровка: "+AR.n+" фас., "+(AR.m/1000).toFixed(1)+" пог. м":"")+"<br><br><b>Детали</b><br>"+Object.entries(parts).map(([k,v])=>v+" × "+k).join("<br>");
+  window._dim={T,h:h2,d:d2};
+}
+function setView(v){
+  const{T,h,d}=window._dim,c=new THREE.Vector3(0,h*.0005,d*.0005),rad=.5*Math.hypot(T,h,d)*.001,vf=cam.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*cam.aspect),dist=rad/Math.sin(Math.min(vf,hf))*1.05;
+  const o={iso:[.7,.45,1],front:[0,0,1],side:[1,0,0],top:[0,1,.001]}[v];
+  ctl.target.copy(c);cam.position.copy(c).add(new THREE.Vector3(...o).normalize().multiplyScalar(dist));ctl.update();
+}
+function resize(){const W=box.clientWidth,H=box.clientHeight;R.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix()}
+addEventListener("resize",resize);
+document.querySelectorAll("#side input,#side select").forEach(e=>e.oninput=build);
+$("secs").addEventListener("input",e=>{const el=e.target,c=SEC[+el.dataset.i];if(!c)return;c[el.dataset.f]=["ty","hg","dp","pt","df","ml"].includes(el.dataset.f)?el.value:+el.value;if(el.dataset.f==="ty"){if(c.ty==="mix"&&!c.dk)c.dk=3;syncSecs(SEC.length,true)}build()});
+document.querySelectorAll("#bar button[data-v]").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+$("bd").onclick=()=>{showDims=!showDims;$("bd").style.opacity=showDims?1:.5;G.traverse(o=>{if(o.userData.dim)o.visible=showDims})};
+const tmp=new THREE.Vector3();
+(function loop(){requestAnimationFrame(loop);ctl.update();R.render(S,cam);
+  const W=box.clientWidth,H=box.clientHeight;
+  for(const l of labels){tmp.copy(l.v);G.localToWorld(tmp);tmp.project(cam);
+    l.el.style.display=(tmp.z>1||!showDims)?"none":"block";l.el.style.left=(tmp.x*.5+.5)*W+"px";l.el.style.top=(-tmp.y*.5+.5)*H+"px"}
+})();
+const KL=[{ty:"fridge",w:600},{ty:"drawers",w:600},{ty:"sink",w:800},{ty:"drawers",w:600},{ty:"hob",w:600},{ty:"doors",w:600}];
+const KU=[{ty:"gap",w:600},{ty:"doors",w:600},{ty:"doors",w:800},{ty:"doors",w:600},{ty:"hood",w:600},{ty:"doors",w:600}];
+const KTL=[["doors","Шкаф с дверями"],["drawers","Шкаф с ящиками"],["drawersd","Ящики за дверью"],["sink","Мойка"],["hob","Плита"],["dw","Посудомойка встроенная"],["fridge","Холодильник"],["fridgeb","Холодильник встроенный"]];
+const KTU=[["doors","Шкаф с дверями"],["open","Открытые полки"],["hood","Вытяжка"],["hoodb","Вытяжка встроенная"],["gap","Пропуск"]];
+const K={ct:850,ctt:38,dl:620,du:320,ub:1400,uh:720,fh:1850,ce:2500,cn:900};
+const sum=a=>a.reduce((s,c)=>s+c.w,0);
+function fit(a,tg){const s=sum(a);if(!s)return;let acc=0;a.forEach((c,i)=>{c.w=i<a.length-1?Math.max(200,Math.round(c.w*tg/s/10)*10):Math.max(200,tg-acc);acc+=c.w})}
+function setLen(L,U,tg){const s=sum(L),su=sum(U);if(!s||!(tg>=400))return;fit(L,tg);if(su===s)fit(U,tg);else{const k=tg/s;U.forEach(c=>c.w=Math.max(200,Math.round(c.w*k/10)*10))}}
+function cc(){return $("lay").value==="l"?Math.max(K.cn,K.dl+100):0}
+function updLen(){const cr=$("lay").value==="l",c=cc();$("L1").value=Math.max(sum(KL),sum(KU))+c;$("L2").value=sum(KL2)+c;$("L2").parentElement.style.display=cr?"":"none";document.querySelector('[data-k=cn]').parentElement.style.display=cr?"":"none"}
+const KL2=[{ty:"doors",w:600},{ty:"drawers",w:600},{ty:"doors",w:600}],KU2=[{ty:"doors",w:600},{ty:"doors",w:600},{ty:"doors",w:600}],LST={l:KL,u:KU,m:KL2,v:KU2};
+function renderK(){
+  const row=(k,arr,T)=>arr.map((c,i)=>`<div class="kr"><select data-r="${k}" data-i="${i}" data-f="ty">${T.map(([v,t])=>`<option value="${v}"${c.ty===v?" selected":""}>${t}</option>`).join("")}</select><select data-r="${k}" data-i="${i}" data-f="ml" title="Фрезеровка фасада">${MLO.map(([v,t])=>`<option value="${v}"${(c.ml||"def")===v?" selected":""}>${t}</option>`).join("")}</select><input type="number" data-r="${k}" data-i="${i}" data-f="w" value="${c.w}" step="50"><button data-x="${k}${i}">✕</button></div>`).join("");
+  $("kl").innerHTML="<b>Нижний ряд</b>"+row("l",KL,KTL)+'<button data-a="l">+ модуль</button>';
+  $("ku").innerHTML="<b>Верхний ряд</b>"+row("u",KU,KTU)+'<button data-a="u">+ модуль</button>';
+  const cr=$("lay").value==="l";
+  $("kl2").innerHTML=cr?"<b>Боковой ряд, нижний</b>"+row("m",KL2,KTL)+'<button data-a="m">+ модуль</button>':"";
+  $("ku2").innerHTML=cr?"<b>Боковой ряд, верхний</b>"+row("v",KU2,KTU)+'<button data-a="v">+ модуль</button>':"";
+  updLen();
+}
+function kitchen(P0,m1,m2,hide,open,p,t){let cur=G,LP="a";const P=(a,b,c,d,e,f,g,h,r)=>P0(a,b,c,d,e,f,g,h,r||cur);
+  const ms=new THREE.MeshStandardMaterial({color:0xc9ccd0,metalness:.7,roughness:.35}),mc=new THREE.MeshStandardMaterial({color:0x5b5650}),mf=new THREE.MeshStandardMaterial({color:0xe6e8ea,metalness:.3,roughness:.4}),mb=new THREE.MeshStandardMaterial({color:0x222222});
+  const Hc=K.ct-K.ctt,cd=K.dl-60,Hs=[K.ub+K.uh];let D=620,x=0,TL=0;
+  const carc=(x,y,w,hh,cp,ns)=>{P(x,y,0,t,hh,cp,m1,"Бок");P(x+w-t,y,0,t,hh,cp,m1,"Бок");P(x+t,y,0,w-2*t,t,cp,m1,"Низ");P(x+t,y+hh-t,0,w-2*t,t,cp,m1,"Верх");P(x+t,y+t,0,w-2*t,hh-2*t,4,m1,"Задняя стенка");for(let j=1;j<=ns;j++)P(x+t,y+t+(hh-2*t)*j/(ns+1)-t/2,10,w-2*t,t,cp-30,m1,"Полка")};
+  const doors=(x,y,w,hh,cp,rh)=>{const nd=w>600?2:1;for(let k=0;k<nd;k++){const dw=w/nd,dx=x+k*dw+1.5,w2=dw-3,left=!rh&&k%2===0;
+    if(!isO(CK,open)){P(dx,y,cp,w2,hh,18,m2,"Фасад");continue}
+    const hx=left?dx:dx+w2,pv=new THREE.Group();pv.position.set(hx,0,cp);pv.rotation.y=left?-1.5:1.5;cur.add(pv);P(dx-hx,y,0,w2,hh,18,m2,"Фасад",pv)}};
+  let nf=false,dd=null;const drw=(x,w,fy,fh)=>{const pz=isO(CK,dd?isO(dd,open):open)?300:0,iw=w-2*t,ix=x+t;
+    if(!hide&&!nf)P(x+1.5,fy+1.5,cd+pz,w-3,fh-3,18,m2,"Фасад ящика");
+    P(ix+13,fy+15,40+pz,iw-26,16,cd-80,m1,"Дно ящика");P(ix+13,fy+15,40+pz,16,fh-50,cd-80,m1,"Бок ящика");P(ix+iw-29,fy+15,40+pz,16,fh-50,cd-80,m1,"Бок ящика");P(ix+29,fy+15,cd-56+pz,iw-58,fh-50,16,m1,"Задник ящика")};
+  const leg=(L,U,x0,u0)=>{let x=x0;for(const [mi,c] of L.entries()){const w=c.w,kk=LP+"l"+mi;MC=c.ml||"def";
+    if(c.ty==="fridge"){P(x,0,0,w,K.fh,650,mf,"Холодильник");D=Math.max(D,650);Hs.push(K.fh)}
+    else if(c.ty==="fridgeb"){const H=K.ub+K.uh,ix=x+t,iw=w-2*t,lh=Math.round((H-p)*.32);carc(x,p,w,H-p,cd,0);if(p>0)P(x,0,cd-60,w,p,16,m2,"Цоколь");P(ix,p+lh,10,iw,t,cd-30,mf,"Перегородка");for(let j=1;j<=4;j++)P(ix+8,p+lh+t+(H-p-lh-2*t)*j/5,40,iw-16,5,cd-110,ms,"Полка холодильника");for(let j=0;j<2;j++)P(ix+8,p+t+8+j*((lh-2*t-16)/2),40,iw-16,(lh-2*t-16)/2-6,cd-110,mf,"Ящик морозильника");Hs.push(H);if(!hide){CK=kk+"u";doors(x,p+lh+2,w,H-p-lh-4,cd);CK=kk+"l";doors(x,p+2,w,lh-4,cd)}}
+    else if(c.ty==="dw"){const ih=Hc-p,iw=w-2*t-20,ix=x+t+10;CK=kk+"d";const op=isO(CK,open),po=op?260:0;carc(x,p,w,ih,cd,0);if(p>0)P(x,0,cd-60,w,p,16,m2,"Цоколь");P(ix,p+t+90,40+po,iw,6,cd-120,ms,"Корзина нижняя");P(ix,p+t+96,40+po,6,60,cd-120,ms,"Борт корзины");P(ix+iw-6,p+t+96,40+po,6,60,cd-120,ms,"Борт корзины");P(ix,p+t+300,40+po*.5,iw,6,cd-120,ms,"Корзина верхняя");P(x,Hc,0,w,K.ctt,K.dl,mc,"Столешница");
+      if(!hide){const hh=ih-4;if(!op)P(x+1.5,p+2,cd,w-3,hh,18,m2,"Фасад");else{const pv=new THREE.Group();pv.position.set(x+1.5,p+2,cd);pv.rotation.x=1.45;cur.add(pv);P(0,0,0,w-3,hh,18,m2,"Фасад",pv)}}}
+    else{const ih=Hc-p;carc(x,p,w,ih,cd,c.ty==="doors"?1:0);
+      if(p>0)P(x,0,cd-60,w,p,16,m2,"Цоколь");
+      if(c.ty==="drawers"||c.ty==="hob"||c.ty==="drawersd"){const bd=c.ty==="drawersd",nn=c.ty==="hob"?2:3,fh=ih/nn;nf=bd;dd=bd?kk+"d":null;for(let j=0;j<nn;j++){CK=kk+"r"+j;drw(x,w,p+j*fh,fh)}nf=false;dd=null;if(bd&&!hide){CK=kk+"d";doors(x,p+2,w,ih-4,cd)}}
+      else if(!hide){CK=kk+"d";doors(x,p+2,w,ih-4,cd)}
+      P(x,Hc,0,w,K.ctt,K.dl,mc,"Столешница");
+      if(c.ty==="sink"){const sw=Math.min(w-100,600);P(x+(w-sw)/2,K.ct,120,sw,6,420,ms,"Мойка")}
+      if(c.ty==="hob"){const hw=Math.min(w-40,580);P(x+(w-hw)/2,K.ct,60,hw,6,500,mb,"Варочная панель")}}
+    x+=w}
+  const TL=x;x=u0;
+  for(const [mi,c] of U.entries()){const w=c.w,kk=LP+"u"+mi;MC=c.ml||"def";
+    if(c.ty==="doors"){carc(x,K.ub,w,K.uh,K.du-18,1);if(!hide){CK=kk+"d";doors(x,K.ub+2,w,K.uh-4,K.du-18)}}
+    else if(c.ty==="open")carc(x,K.ub,w,K.uh,K.du-18,2);
+    else if(c.ty==="hoodb"){carc(x,K.ub,w,K.uh,K.du-18,0);const bw=w-2*t-30,yt=K.ub+K.uh;P(x+t+15,K.ub+t+16,20,bw,110,250,ms,"Встроенная вытяжка");P(x+t+15,K.ub+t,isO(kk+"d",open)?250:60,bw,14,200,ms,"Выдвижная панель");P(x+w/2-75,yt,60,150,Math.max(50,K.ce-yt),150,ms,"Воздуховод");Hs.push(K.ce);if(!hide){CK=kk+"d";doors(x,K.ub+2,w,K.uh-4,K.du-18)}}
+    else if(c.ty==="hood"){P(x,K.ub+50,0,w,120,450,ms,"Вытяжка");P(x+w/2-110,K.ub+170,0,220,Math.max(50,K.ce-K.ub-170),250,ms,"Короб вытяжки");Hs.push(K.ce)}
+    x+=w}
+  return Math.max(TL,x)};
+  const corner=(S,cn,T1)=>{MC="def";
+    const ih=Hc-p,dB=cn-cd;
+    P(S,p,0,cn,t,cd,m1,"Низ угла");P(T1-cd,p,cd,cd,t,cn-cd,m1,"Низ угла");
+    P(S,Hc-t,0,cn,t,cd,m1,"Верх угла");P(T1-cd,Hc-t,cd,cd,t,cn-cd,m1,"Верх угла");
+    P(S,Hc,0,cn,K.ctt,K.dl,mc,"Столешница");P(T1-K.dl,Hc,K.dl,K.dl,K.ctt,cn-K.dl,mc,"Столешница");
+    const rr=cd/2-30;
+    for(let j=1;j<=2;j++){AR.c+=Math.PI*rr*rr/1e6;const g=new THREE.CylinderGeometry(rr,rr,t,40),m=new THREE.Mesh(g,m1);m.position.set(T1-cd/2,p+t+(ih-2*t)*j/3,cd/2);G.add(m);const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0,opacity:.35,transparent:true}));e.position.copy(m.position);G.add(e)}
+    P(S,0,cd-60,cn-cd+60,p,16,m2,"Цоколь");
+    if(!hide){CK="cA";doors(S,p+2,dB,ih-4,cd)}
+    const pc=new THREE.Group();pc.position.set(T1,0,0);pc.rotation.y=-Math.PI/2;G.add(pc);cur=pc;
+    P(cd-60,0,cd-60,cn-cd+60,p,16,m2,"Цоколь");
+    if(!hide){CK="cB";doors(cd,p+2,dB,ih-4,cd,true)}
+    cur=G;
+    carc(S,K.ub,cn,K.uh,K.du-18,1);
+    if(!hide){CK="cU";doors(S,K.ub+2,cn,K.uh-4,K.du-18)}
+  };
+  const S=leg(KL,KU,0,0);let T1=S;
+  if($("lay").value==="l"){const cn=cc();T1=S+cn;corner(S,cn,T1);LP="b";const pv=new THREE.Group();pv.position.set(T1,0,0);pv.rotation.y=-Math.PI/2;G.add(pv);cur=pv;D=Math.max(D,leg(KL2,KU2,cn,K.du));cur=G}
+  return{T:T1,H:Math.max(...Hs),D};
+}
+const WO=["n","w","h","d"].map(id=>$(id).parentElement);
+function setMode(k){KM=k;WO.forEach(e=>e.style.display=k?"none":"");$("secs").style.display=k?"none":"";$("kt").style.display=k?"":"none";document.querySelectorAll("#tabs button").forEach(b=>b.style.borderColor=(b.dataset.m==="k")===k?"var(--ac)":"");build()}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{setMode(b.dataset.m==="k");setView("iso")});
+$("kt").addEventListener("input",e=>{const el=e.target,r=el.dataset.r;if(el.dataset.k){K[el.dataset.k]=Math.max(0,+el.value||0);updLen();build();return}if(!r)return;const c=LST[r][+el.dataset.i];if(!c)return;c[el.dataset.f]=(el.dataset.f==="ty"||el.dataset.f==="ml")?el.value:Math.max(200,+el.value||600);updLen();build()});
+$("kt").addEventListener("click",e=>{const el=e.target;if(el.dataset.a){LST[el.dataset.a].push({ty:"doors",w:600});renderK();build()}else if(el.dataset.x){const r=el.dataset.x[0],i=+el.dataset.x.slice(1);LST[r].splice(i,1);renderK();build()}});
+let pd=null;const rc=new THREE.Raycaster(),mv=new THREE.Vector2();
+R.domElement.addEventListener("pointerdown",e=>{pd=[e.clientX,e.clientY]});
+R.domElement.addEventListener("pointerup",e=>{if(!pd||Math.hypot(e.clientX-pd[0],e.clientY-pd[1])>5){pd=null;return}pd=null;
+  const b=R.domElement.getBoundingClientRect();mv.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);rc.setFromCamera(mv,cam);
+  const h=rc.intersectObject(G,true).filter(o=>o.object.isMesh)[0];
+  if(h&&h.object.userData.key){const k=h.object.userData.key;OP[k]=!ST[k];build()}});
+$("hf").addEventListener("input",()=>{for(const k in OP)delete OP[k];build()});
+$("L1").onchange=()=>{setLen(KL,KU,+$("L1").value-cc());renderK();build()};$("L2").onchange=()=>{setLen(KL2,KU2,+$("L2").value-cc());renderK();build()};$("lay").addEventListener("change",()=>{renderK();setView("iso")});resize();renderK();setMode(false);setView("iso");
+</script></body></html>
