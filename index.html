@@ -269,10 +269,10 @@ function kitchen(P0,m1,m2,hide,open,p,t){let cur=G,LP="a";const P=(a,b,c,d,e,f,g
       cur=G;
     }else if(ct==="two"){
       const f=K.fp,xc=T1-cd,wA=Math.max(150,xc-f-S);
-      carc(S,p,wA,ih,cd,2);P(S,0,cd-60,wA,p,16,m2,"Цоколь");
+      carc(S,p,wA,ih,cd,2);P(S,0,cd-60,xc+60-S,p,16,m2,"Цоколь");
       P(S,Hc,0,cn,K.ctt,K.dl,mc,"Столешница");P(T1-K.dl,Hc,K.dl,K.dl,K.ctt,cn-K.dl,mc,"Столешница");
       const pc=new THREE.Group();pc.position.set(T1,0,0);pc.rotation.y=-Math.PI/2;G.add(pc);cur=pc;
-      carc(0,p,cn,ih,cd,2);P(0,0,cd-60,cn,p,16,m2,"Цоколь");
+      carc(0,p,cn,ih,cd,2);P(cd-44,0,cd-60,cn-cd+44,p,16,m2,"Цоколь");
       cur=G;
       if(!hide){CK="cA2";doors(S,p+2,wA,ih-4,cd,false,CANG);
         if(f>0){P(xc-f,p,cd,f,ih,18,m2,"Фальшпанель угловая");P(xc-18,p,cd,18,ih,f,m2,"Фальшпанель угловая")}
