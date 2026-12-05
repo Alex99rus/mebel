@@ -265,7 +265,7 @@ function kitchen(P0,m1,m2,hide,open,p,t){let cur=G,LP="a";const P=(a,b,c,d,e,f,g
     x+=w}
   const TL=x;x=u0;
   for(const [mi,c] of U.entries()){const w=c.w,kk=LP+"u"+mi;MC=c.ml||"def";
-    if(c.ty==="doors"){carc(x,K.ub,w,K.uh,K.du-18,1);if(!hide){CK=kk+"d";const GU=GH?18:0;doors(x,K.ub+2+GU,w,K.uh-4-GU,K.du-18);if(GU)P(x+t,K.ub-1.5,K.du-18-33,w-2*t,GU,33,mg,"Профиль Gola верх")}}
+    if(c.ty==="doors"){carc(x,K.ub,w,K.uh,K.du-18,1);if(!hide){CK=kk+"d";const GU=GH?18:0;doors(x,K.ub,w,K.uh,K.du-18);if(GU)P(x+t,K.ub-1.5,K.du-18-33,w-2*t,GU,33,mg,"Профиль Gola верх")}}
     else if(c.ty==="open")carc(x,K.ub,w,K.uh,K.du-18,2);
     else if(c.ty==="hoodb"){carc(x,K.ub,w,K.uh,K.du-18,0);const bw=w-2*t-30,yt=K.ub+K.uh;P(x+t+15,K.ub+t+16,20,bw,110,250,ms,"Встроенная вытяжка");P(x+t+15,K.ub+t,isO(kk+"d",open)?250:60,bw,14,200,ms,"Выдвижная панель");P(x+w/2-75,yt,60,150,Math.max(50,K.ce-yt),150,ms,"Воздуховод");Hs.push(K.ce);if(!hide){CK=kk+"d";doors(x,K.ub+2,w,K.uh-4,K.du-18)}}
     else if(c.ty==="hood"){P(x,K.ub+50,0,w,120,450,ms,"Вытяжка");P(x+w/2-110,K.ub+170,0,220,Math.max(50,K.ce-K.ub-170),250,ms,"Короб вытяжки");Hs.push(K.ce)}
