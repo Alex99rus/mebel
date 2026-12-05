@@ -273,6 +273,7 @@ function kitchen(P0,m1,m2,hide,open,p,t){let cur=G,LP="a";const P=(a,b,c,d,e,f,g
   return Math.max(TL,x)};
   const corner=(S,cn,T1)=>{MC="def";
     const CANG=Math.min(3.05,Math.max(.5,K.ca*Math.PI/180)),ct=$("cty").value,ut=$("cuy").value,ih=Hc-p,dB=cn-cd;
+    const gl=(x,w)=>{if(GH)P(x+1.5,Hc-2-GH,cd-6,w-3,GH+2,24,mg,"Профиль Gola")},gu=(x,w,cp)=>{if(GH)P(x+t,K.ub-1.5,cp-33,w-2*t,18,33,mg,"Профиль Gola верх")},uyD=GH?K.ub:K.ub+2,uhD=GH?K.uh:K.uh-4;
     const lm=new THREE.LineBasicMaterial({color:0,opacity:.35,transparent:true});
     if(ct==="carousel"){
       P(S,p,0,cn,t,cd,m1,"Низ угла");P(T1-cd,p,cd,cd,t,cn-cd,m1,"Низ угла");
@@ -285,10 +286,10 @@ function kitchen(P0,m1,m2,hide,open,p,t){let cur=G,LP="a";const P=(a,b,c,d,e,f,g
         const gp=new THREE.Group();gp.position.set(T1-cd/2,p+t+(ih-2*t)*j/3,cd/2);gp.rotation.y=ang;
         gp.add(new THREE.Mesh(g,m1));gp.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,30),lm));G.add(gp)}
       P(S,0,cd-60,cn-cd+60,p,16,m2,"Цоколь");
-      if(!hide){CK="cAB";doors(S,p+2,dB,ih-4,cd,false,CANG)}
+      if(!hide){CK="cAB";doors(S,p+2,dB,ih-4-GH,cd,false,CANG);gl(S,dB)}
       const pc=new THREE.Group();pc.position.set(T1,0,0);pc.rotation.y=-Math.PI/2;G.add(pc);cur=pc;
       P(cd-60,0,cd-60,cn-cd+60,p,16,m2,"Цоколь");
-      if(!hide){CK="cAB";doors(cd,p+2,dB,ih-4,cd,true,CANG)}
+      if(!hide){CK="cAB";doors(cd,p+2,dB,ih-4-GH,cd,true,CANG);gl(cd,dB)}
       cur=G;
     }else if(ct==="two"){
       const f=K.fp,xc=T1-cd,wA=Math.max(150,xc-f-S);
@@ -297,15 +298,15 @@ function kitchen(P0,m1,m2,hide,open,p,t){let cur=G,LP="a";const P=(a,b,c,d,e,f,g
       const pc=new THREE.Group();pc.position.set(T1,0,0);pc.rotation.y=-Math.PI/2;G.add(pc);cur=pc;
       carc(0,p,cn,ih,cd,2);P(cd-44,0,cd-60,cn-cd+44,p,16,m2,"Цоколь");
       cur=G;
-      if(!hide){CK="cA2";doors(S,p+2,wA,ih-4,cd,false,CANG);
+      if(!hide){CK="cA2";doors(S,p+2,wA,ih-4-GH,cd,false,CANG);gl(S,wA);
         if(f>0){P(xc-f,p,cd,f,ih,18,m2,"Фальшпанель угловая");P(xc-18,p,cd,18,ih,f,m2,"Фальшпанель угловая")}
-        cur=pc;CK="cB2";doors(cd+f,p+2,Math.max(150,cn-cd-f),ih-4,cd,true,CANG);cur=G}
+        cur=pc;CK="cB2";doors(cd+f,p+2,Math.max(150,cn-cd-f),ih-4-GH,cd,true,CANG);gl(cd+f,Math.max(150,cn-cd-f));cur=G}
     }else{
       carc(S,p,cn,ih,cd,ct==="blind"?2:0);
       P(S,0,cd-60,cn,p,16,m2,"Цоколь");
       P(S,Hc,0,cn,K.ctt,K.dl,mc,"Столешница");
       if(ct==="drawers"){const nn=3,fh=ih/nn;for(let j=0;j<nn;j++){CK="cD"+j;drw(S,cn,p+j*fh,fh)}}
-      else if(!hide){const bw=Math.min(300,Math.max(0,cn-300));CK="cK";doors(S,p+2,cn-bw,ih-4,cd,false,CANG);CK="cKf";P(S+cn-bw+1.5,p+2,cd,bw-3,ih-4,18,m2,"Фасад глухой")}
+      else if(!hide){const bw=Math.min(300,Math.max(0,cn-300));CK="cK";doors(S,p+2,cn-bw,ih-4-GH,cd,false,CANG);gl(S,cn-bw);CK="cKf";P(S+cn-bw+1.5,p+2,cd,bw-3,ih-4-GH,18,m2,"Фасад глухой");gl(S+cn-bw,bw)}
     }
     if(ut==="book"){
       const ud=K.du-18,dU=cn-ud,uy=K.ub,uh=K.uh;
@@ -313,10 +314,10 @@ function kitchen(P0,m1,m2,hide,open,p,t){let cur=G,LP="a";const P=(a,b,c,d,e,f,g
       P(S,uy+uh-t,0,cn,t,ud,m1,"Верх угла");P(T1-ud,uy+uh-t,ud,ud,t,cn-ud,m1,"Верх угла");
       P(S,uy+t,0,t,uh-2*t,ud,m1,"Бок");P(T1-ud,uy+t,cn-t,ud,uh-2*t,t,m1,"Бок");
       P(S+t,uy+t,0,cn-2*t,uh-2*t,4,m1,"Задняя стенка");P(T1-4,uy+t,ud,4,uh-2*t,cn-ud,m1,"Задняя стенка");
-      if(!hide){CK="cUAB";doors(S,uy+2,dU,uh-4,ud,false,CANG);const pu=new THREE.Group();pu.position.set(T1,0,0);pu.rotation.y=-Math.PI/2;G.add(pu);cur=pu;doors(ud,uy+2,dU,uh-4,ud,true,CANG);cur=G}
+      if(!hide){CK="cUAB";doors(S,uyD,dU,uhD,ud,false,CANG);gu(S,dU,ud);const pu=new THREE.Group();pu.position.set(T1,0,0);pu.rotation.y=-Math.PI/2;G.add(pu);cur=pu;doors(ud,uyD,dU,uhD,ud,true,CANG);gu(ud,dU,ud);cur=G}
     }else{
       carc(S,K.ub,cn,K.uh,K.du-18,1);
-      if(!hide){CK="cU";doors(S,K.ub+2,cn,K.uh-4,K.du-18,false,CANG)}
+      if(!hide){CK="cU";doors(S,uyD,cn,uhD,K.du-18,false,CANG);gu(S,cn,K.du-18)}
     }
   };
   const S=leg(KL,KU,0,0);let T1=S;
