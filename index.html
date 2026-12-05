@@ -40,6 +40,7 @@ button{padding:6px 10px;border:1px solid var(--ln);border-radius:6px;background:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
+const FEAT_MILL=false;
 const MLO=[["def","По проекту"],["none","Гладкий"],["frame","Рамка"],["arch","Рамка-арка"],["vg","Верт. пазы"],["hg","Гор. пазы"],["grid","Решётка"]];
 
 const $=id=>document.getElementById(id);
@@ -51,6 +52,7 @@ function fillSel(id){const el=$(id),b=Object.keys(COL).filter(k=>k.indexOf("RAL"
 function paintSel(){for(const id of["c1","c2"]){const v=COL[$(id).value];$(id).style.borderLeft="10px solid #"+(v===undefined?"ccc":v.toString(16).padStart(6,"0"))}}
 for(const id of["c1","c2"])fillSel(id);
 MLO.slice(1).forEach(([v,t])=>$("ml").add(new Option(t,v)));
+if(!FEAT_MILL)["ml","mw","md","mp"].forEach(id=>$(id).parentElement.style.display="none");
 $("c1").value="Белый";$("c2").value="Дуб";paintSel();
 const box=$("cv"),view=$("view");
 const R=new THREE.WebGLRenderer({antialias:true,alpha:true});box.appendChild(R.domElement);
@@ -73,13 +75,15 @@ function syncSecs(n,f){
 <label>Ящиков внизу<input type="number" data-i="${i}" data-f="dk" value="${c.dk}" min="0" max="8"></label>
 <label>Ящики<select data-i="${i}" data-f="dp">${[["auto","Как фасады"],["out","Выдвинуты"],["in","Задвинуты"]].map(([v,t])=>`<option value="${v}"${c.dp===v?" selected":""}>${t}</option>`).join("")}</select></label>
 <label>Фасады ящиков<select data-i="${i}" data-f="df">${[["own","Свои фасады"],["common","За общими фасадами"]].map(([v,t])=>`<option value="${v}"${c.df===v?" selected":""}>${t}</option>`).join("")}</select></label>
-<label>Фрезеровка<select data-i="${i}" data-f="ml">${MLO.map(([v,t])=>`<option value="${v}"${(c.ml||"def")===v?" selected":""}>${t}</option>`).join("")}</select></label>
+${FEAT_MILL?mlSelHtml(c,i):""}
 <label>Пантограф<select data-i="${i}" data-f="pt">${[["auto","Как фасады"],["down","Опущен"],["up","Поднят"]].map(([v,t])=>`<option value="${v}"${c.pt===v?" selected":""}>${t}</option>`).join("")}</select></label>
 <label>Фасадов<input type="number" data-i="${i}" data-f="dr" value="${c.dr}" min="0" max="8"></label>
 <label>Петли<select data-i="${i}" data-f="hg">${[["pair","Парами"],["left","Слева"],["right","Справа"]].map(([v,t])=>`<option value="${v}"${c.hg===v?" selected":""}>${t}</option>`).join("")}</select></label></div>`).join("");
 }
 const val=id=>+$(id).value;
-function milType(){const t=(!MC||MC==="def")?MIL.def:MC;return t==="none"?null:t}
+function mlSelHtml(c,i){return `<label>Фрезеровка<select data-i="${i}" data-f="ml">${MLO.map(([v,t])=>`<option value="${v}"${(c.ml||"def")===v?" selected":""}>${t}</option>`).join("")}</select></label>`}
+function mlRowHtml(k,i,c){return `<select data-r="${k}" data-i="${i}" data-f="ml" title="Фрезеровка фасада">${MLO.map(([v,t])=>`<option value="${v}"${(c.ml||"def")===v?" selected":""}>${t}</option>`).join("")}</select>`}
+function milType(){if(!FEAT_MILL)return null;const t=(!MC||MC==="def")?MIL.def:MC;return t==="none"?null:t}
 function millFront(par,x,y,z,sx,sy,sz,m,t,key){
   if(sx<150||sy<150)return false;
   const d=Math.max(1,Math.min(MIL.dp,sz-4)),fw=Math.max(15,Math.min(MIL.fw,Math.min(sx,sy)/4)),gw=6;
@@ -202,7 +206,7 @@ function cc(){return $("lay").value==="l"?Math.max(K.cn,K.dl+100):0}
 function updLen(){const cr=$("lay").value==="l",c=cc();$("L1").value=Math.max(sum(KL),sum(KU))+c;$("L2").value=sum(KL2)+c;$("L2").parentElement.style.display=cr?"":"none";document.querySelector('[data-k=cn]').parentElement.style.display=cr?"":"none"}
 const KL2=[{ty:"doors",w:600},{ty:"drawers",w:600},{ty:"doors",w:600}],KU2=[{ty:"doors",w:600},{ty:"doors",w:600},{ty:"doors",w:600}],LST={l:KL,u:KU,m:KL2,v:KU2};
 function renderK(){
-  const row=(k,arr,T)=>arr.map((c,i)=>`<div class="kr"><select data-r="${k}" data-i="${i}" data-f="ty">${T.map(([v,t])=>`<option value="${v}"${c.ty===v?" selected":""}>${t}</option>`).join("")}</select><select data-r="${k}" data-i="${i}" data-f="ml" title="Фрезеровка фасада">${MLO.map(([v,t])=>`<option value="${v}"${(c.ml||"def")===v?" selected":""}>${t}</option>`).join("")}</select><input type="number" data-r="${k}" data-i="${i}" data-f="w" value="${c.w}" step="50"><button data-x="${k}${i}">✕</button></div>`).join("");
+  const row=(k,arr,T)=>arr.map((c,i)=>`<div class="kr"><select data-r="${k}" data-i="${i}" data-f="ty">${T.map(([v,t])=>`<option value="${v}"${c.ty===v?" selected":""}>${t}</option>`).join("")}</select>${FEAT_MILL?mlRowHtml(k,i,c):""}<input type="number" data-r="${k}" data-i="${i}" data-f="w" value="${c.w}" step="50"><button data-x="${k}${i}">✕</button></div>`).join("");
   $("kl").innerHTML="<b>Нижний ряд</b>"+row("l",KL,KTL)+'<button data-a="l">+ модуль</button>';
   $("ku").innerHTML="<b>Верхний ряд</b>"+row("u",KU,KTU)+'<button data-a="u">+ модуль</button>';
   const cr=$("lay").value==="l";
