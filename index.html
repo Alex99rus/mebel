@@ -40,8 +40,8 @@ button{padding:6px 10px;border:1px solid var(--ln);border-radius:6px;background:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
-const FEAT_MILL=false;
-const MLO=[["def","По проекту"],["none","Гладкий"],["frame","Рамка"],["arch","Рамка-арка"],["vg","Верт. пазы"],["hg","Гор. пазы"],["grid","Решётка"]];
+const FEAT_MILL=true;
+const MLO=[["def","По проекту"],["none","Гладкий"],["frame","Рамка"],["arch","Рамка-арка"],["classic","Классика (филёнка)"],["vg","Верт. пазы"],["hg","Гор. пазы"],["grid","Решётка"]];
 
 const $=id=>document.getElementById(id);
 const COL={"Белый":0xf4f4f2,"Дуб":0xc9a46c,"Орех":0x6b4a33,"Графит":0x3a3d42,"Серый":0xa9adb0,"Зелёный":0x5f7a63};
@@ -101,6 +101,18 @@ function millFront(par,x,y,z,sx,sy,sz,m,t,key){
     else{ho.lineTo(fw+iw,fw+ih);ho.lineTo(fw,fw+ih);ho.lineTo(fw,fw);len=2*(iw+ih)}
     sh.holes.push(ho);
     add(new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:16}),x,y,z+sz-d);
+  }else if(t==="classic"){
+    box(0,0,0,sx,sy,sz-d);
+    const sh=new THREE.Shape(),ho=new THREE.Path();
+    sh.moveTo(0,0);sh.lineTo(sx,0);sh.lineTo(sx,sy);sh.lineTo(0,sy);sh.lineTo(0,0);
+    ho.moveTo(fw,fw);ho.lineTo(sx-fw,fw);ho.lineTo(sx-fw,sy-fw);ho.lineTo(fw,sy-fw);ho.lineTo(fw,fw);
+    sh.holes.push(ho);
+    add(new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false}),x,y,z+sz-d);
+    const i1=fw+8,i2=i1+Math.max(8,fw*.45);
+    if(sx-2*i2>30&&sy-2*i2>30){
+      box(i1,i1,sz-d,sx-2*i1,sy-2*i1,d*.55);
+      box(i2,i2,sz-d,sx-2*i2,sy-2*i2,d*.85)}
+    len=2*(sx+sy-4*fw)+2*(sx+sy-4*i2)
   }else if(t==="vg"){
     const n=cnt(sx,Math.max(20,MIL.pt)),sw=(sx-(n-1)*gw)/n;
     box(0,0,0,sx,sy,sz-d);for(let i=0;i<n;i++)box(i*(sw+gw),0,sz-d,sw,sy,d);len=(n-1)*sy;
