@@ -34,7 +34,7 @@ button{padding:6px 10px;border:1px solid var(--ln);border-radius:6px;background:
 <label>Ширина рамки<input id="mw" type="number" value="70" step="5"></label>
 <label>Глубина фрез.<input id="md" type="number" value="6" step="1" min="1" max="12"></label>
 <label>Шаг пазов/решётки<input id="mp" type="number" value="60" step="10" min="20"></label>
-<div id="secs"></div><div id="kt" style="display:none"><label>Планировка<select id="lay"><option value="s">Прямая</option><option value="l">Угловая (Г)</option></select></label><b>Размеры кухни</b><label>Осн. стена<input id="L1" type="number" step="50"></label><label>Бок. стена<input id="L2" type="number" step="50"></label><label>Верх столешницы<input data-k="ct" type="number" value="850" step="10"></label><label>Толщина столеш.<input data-k="ctt" type="number" value="38" step="2"></label><label>Глубина нижних<input data-k="dl" type="number" value="620" step="10"></label><label>Глубина верхних<input data-k="du" type="number" value="320" step="10"></label><label>Низ верхних<input data-k="ub" type="number" value="1400" step="10"></label><label>Высота верхних<input data-k="uh" type="number" value="720" step="10"></label><label>Высота холод.<input data-k="fh" type="number" value="1850" step="10"></label><label>Потолок<input data-k="ce" type="number" value="2500" step="10"></label><label>Угол (размер)<input data-k="cn" type="number" value="900" step="50"></label><div id="kl"></div><div id="ku"></div><div id="kl2"></div><div id="ku2"></div></div><div style="color:var(--mut);font-size:12px;margin-top:10px">Клик по фасаду на модели открывает или закрывает его.</div><div id="parts"></div></div>
+<div id="secs"></div><div id="kt" style="display:none"><label>Планировка<select id="lay"><option value="s">Прямая</option><option value="l">Угловая (Г)</option></select></label><label id="ctl">Нижний угол<select id="cty"><option value="carousel">Карусель (книжка)</option><option value="drawers">Ящики (Space Corner)</option><option value="blind">Слепой угол</option></select></label><label id="cul">Верхний угол<select id="cuy"><option value="wide">Широкий шкаф</option><option value="book">Книжка (Г-образный)</option></select></label><b>Размеры кухни</b><label>Осн. стена<input id="L1" type="number" step="50"></label><label>Бок. стена<input id="L2" type="number" step="50"></label><label>Верх столешницы<input data-k="ct" type="number" value="850" step="10"></label><label>Толщина столеш.<input data-k="ctt" type="number" value="38" step="2"></label><label>Глубина нижних<input data-k="dl" type="number" value="620" step="10"></label><label>Глубина верхних<input data-k="du" type="number" value="320" step="10"></label><label>Низ верхних<input data-k="ub" type="number" value="1400" step="10"></label><label>Высота верхних<input data-k="uh" type="number" value="720" step="10"></label><label>Высота холод.<input data-k="fh" type="number" value="1850" step="10"></label><label>Потолок<input data-k="ce" type="number" value="2500" step="10"></label><label>Угол (размер)<input data-k="cn" type="number" value="900" step="50"></label><div id="kl"></div><div id="ku"></div><div id="kl2"></div><div id="ku2"></div></div><div style="color:var(--mut);font-size:12px;margin-top:10px">Клик по фасаду на модели открывает или закрывает его.</div><div id="parts"></div></div>
 <div id="view"><div id="cv"></div>
 <div id="bar"><button data-v="iso">3D</button><button data-v="front">Спереди</button><button data-v="side">Сбоку</button><button data-v="top">Сверху</button><button id="bd">Размеры</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -203,7 +203,10 @@ const sum=a=>a.reduce((s,c)=>s+c.w,0);
 function fit(a,tg){const s=sum(a);if(!s)return;let acc=0;a.forEach((c,i)=>{c.w=i<a.length-1?Math.max(200,Math.round(c.w*tg/s/10)*10):Math.max(200,tg-acc);acc+=c.w})}
 function setLen(L,U,tg){const s=sum(L),su=sum(U);if(!s||!(tg>=400))return;fit(L,tg);if(su===s)fit(U,tg);else{const k=tg/s;U.forEach(c=>c.w=Math.max(200,Math.round(c.w*k/10)*10))}}
 function cc(){return $("lay").value==="l"?Math.max(K.cn,K.dl+100):0}
-function updLen(){const cr=$("lay").value==="l",c=cc();$("L1").value=Math.max(sum(KL),sum(KU))+c;$("L2").value=sum(KL2)+c;$("L2").parentElement.style.display=cr?"":"none";document.querySelector('[data-k=cn]').parentElement.style.display=cr?"":"none"}
+function uS(){return $("cuy").value==="book"?cc():K.du}
+function setSide(v){const a=v-ccS(),b=v-uS(),sl=sum(KL2),su=sum(KU2);if(!(a>=400)||!(b>=400)||!sl)return;const full=(sl+ccS()===su+uS());fit(KL2,a);if(full)fit(KU2,b);else{const k=a/sl;KU2.forEach(c=>c.w=Math.max(200,Math.round(c.w*k/10)*10))}}
+function ccS(){return $("lay").value!=="l"?0:($("cty").value==="carousel"?cc():K.dl)}
+function updLen(){const cr=$("lay").value==="l",c=cc();$("L1").value=Math.max(sum(KL),sum(KU))+c;$("L2").value=Math.max(sum(KL2)+ccS(),sum(KU2)+uS());["ctl","cul"].forEach(id=>$(id).style.display=cr?"":"none");$("L2").parentElement.style.display=cr?"":"none";document.querySelector('[data-k=cn]').parentElement.style.display=cr?"":"none"}
 const KL2=[{ty:"doors",w:600},{ty:"drawers",w:600},{ty:"doors",w:600}],KU2=[{ty:"doors",w:600},{ty:"doors",w:600},{ty:"doors",w:600}],LST={l:KL,u:KU,m:KL2,v:KU2};
 function renderK(){
   const row=(k,arr,T)=>arr.map((c,i)=>`<div class="kr"><select data-r="${k}" data-i="${i}" data-f="ty">${T.map(([v,t])=>`<option value="${v}"${c.ty===v?" selected":""}>${t}</option>`).join("")}</select>${FEAT_MILL?mlRowHtml(k,i,c):""}<input type="number" data-r="${k}" data-i="${i}" data-f="w" value="${c.w}" step="50"><button data-x="${k}${i}">✕</button></div>`).join("");
@@ -246,23 +249,45 @@ function kitchen(P0,m1,m2,hide,open,p,t){let cur=G,LP="a";const P=(a,b,c,d,e,f,g
     x+=w}
   return Math.max(TL,x)};
   const corner=(S,cn,T1)=>{MC="def";
-    const ih=Hc-p,dB=cn-cd;
-    P(S,p,0,cn,t,cd,m1,"Низ угла");P(T1-cd,p,cd,cd,t,cn-cd,m1,"Низ угла");
-    P(S,Hc-t,0,cn,t,cd,m1,"Верх угла");P(T1-cd,Hc-t,cd,cd,t,cn-cd,m1,"Верх угла");
-    P(S,Hc,0,cn,K.ctt,K.dl,mc,"Столешница");P(T1-K.dl,Hc,K.dl,K.dl,K.ctt,cn-K.dl,mc,"Столешница");
-    const rr=cd/2-30;
-    for(let j=1;j<=2;j++){AR.c+=Math.PI*rr*rr/1e6;const g=new THREE.CylinderGeometry(rr,rr,t,40),m=new THREE.Mesh(g,m1);m.position.set(T1-cd/2,p+t+(ih-2*t)*j/3,cd/2);G.add(m);const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0,opacity:.35,transparent:true}));e.position.copy(m.position);G.add(e)}
-    P(S,0,cd-60,cn-cd+60,p,16,m2,"Цоколь");
-    if(!hide){CK="cA";doors(S,p+2,dB,ih-4,cd)}
-    const pc=new THREE.Group();pc.position.set(T1,0,0);pc.rotation.y=-Math.PI/2;G.add(pc);cur=pc;
-    P(cd-60,0,cd-60,cn-cd+60,p,16,m2,"Цоколь");
-    if(!hide){CK="cB";doors(cd,p+2,dB,ih-4,cd,true)}
-    cur=G;
-    carc(S,K.ub,cn,K.uh,K.du-18,1);
-    if(!hide){CK="cU";doors(S,K.ub+2,cn,K.uh-4,K.du-18)}
+    const ct=$("cty").value,ut=$("cuy").value,ih=Hc-p,dB=cn-cd;
+    const lm=new THREE.LineBasicMaterial({color:0,opacity:.35,transparent:true});
+    if(ct==="carousel"){
+      P(S,p,0,cn,t,cd,m1,"Низ угла");P(T1-cd,p,cd,cd,t,cn-cd,m1,"Низ угла");
+      P(S,Hc-t,0,cn,t,cd,m1,"Верх угла");P(T1-cd,Hc-t,cd,cd,t,cn-cd,m1,"Верх угла");
+      P(S,Hc,0,cn,K.ctt,K.dl,mc,"Столешница");P(T1-K.dl,Hc,K.dl,K.dl,K.ctt,cn-K.dl,mc,"Столешница");
+      const op=isO("cAB",open),rr=cd/2-30,ang=op?1.1:0;
+      for(let j=1;j<=2;j++){AR.c+=.75*Math.PI*rr*rr/1e6;
+        const sh=new THREE.Shape();sh.moveTo(0,0);sh.absarc(0,0,rr,Math.PI*1.5,Math.PI*3,false);sh.lineTo(0,0);
+        const g=new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false,curveSegments:32});g.rotateX(-Math.PI/2);
+        const gp=new THREE.Group();gp.position.set(T1-cd/2,p+t+(ih-2*t)*j/3,cd/2);gp.rotation.y=ang;
+        gp.add(new THREE.Mesh(g,m1));gp.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,30),lm));G.add(gp)}
+      P(S,0,cd-60,cn-cd+60,p,16,m2,"Цоколь");
+      if(!hide){CK="cAB";doors(S,p+2,dB,ih-4,cd)}
+      const pc=new THREE.Group();pc.position.set(T1,0,0);pc.rotation.y=-Math.PI/2;G.add(pc);cur=pc;
+      P(cd-60,0,cd-60,cn-cd+60,p,16,m2,"Цоколь");
+      if(!hide){CK="cAB";doors(cd,p+2,dB,ih-4,cd,true)}
+      cur=G;
+    }else{
+      carc(S,p,cn,ih,cd,ct==="blind"?2:0);
+      P(S,0,cd-60,cn,p,16,m2,"Цоколь");
+      P(S,Hc,0,cn,K.ctt,K.dl,mc,"Столешница");
+      if(ct==="drawers"){const nn=3,fh=ih/nn;for(let j=0;j<nn;j++){CK="cD"+j;drw(S,cn,p+j*fh,fh)}}
+      else if(!hide){const bw=Math.min(300,Math.max(0,cn-300));CK="cK";doors(S,p+2,cn-bw,ih-4,cd);CK="cKf";P(S+cn-bw+1.5,p+2,cd,bw-3,ih-4,18,m2,"Фасад глухой")}
+    }
+    if(ut==="book"){
+      const ud=K.du-18,dU=cn-ud,uy=K.ub,uh=K.uh;
+      P(S,uy,0,cn,t,ud,m1,"Низ угла");P(T1-ud,uy,ud,ud,t,cn-ud,m1,"Низ угла");
+      P(S,uy+uh-t,0,cn,t,ud,m1,"Верх угла");P(T1-ud,uy+uh-t,ud,ud,t,cn-ud,m1,"Верх угла");
+      P(S,uy+t,0,t,uh-2*t,ud,m1,"Бок");P(T1-ud,uy+t,cn-t,ud,uh-2*t,t,m1,"Бок");
+      P(S+t,uy+t,0,cn-2*t,uh-2*t,4,m1,"Задняя стенка");P(T1-4,uy+t,ud,4,uh-2*t,cn-ud,m1,"Задняя стенка");
+      if(!hide){CK="cUAB";doors(S,uy+2,dU,uh-4,ud);const pu=new THREE.Group();pu.position.set(T1,0,0);pu.rotation.y=-Math.PI/2;G.add(pu);cur=pu;doors(ud,uy+2,dU,uh-4,ud,true);cur=G}
+    }else{
+      carc(S,K.ub,cn,K.uh,K.du-18,1);
+      if(!hide){CK="cU";doors(S,K.ub+2,cn,K.uh-4,K.du-18)}
+    }
   };
   const S=leg(KL,KU,0,0);let T1=S;
-  if($("lay").value==="l"){const cn=cc();T1=S+cn;corner(S,cn,T1);LP="b";const pv=new THREE.Group();pv.position.set(T1,0,0);pv.rotation.y=-Math.PI/2;G.add(pv);cur=pv;D=Math.max(D,leg(KL2,KU2,cn,K.du));cur=G}
+  if($("lay").value==="l"){const cn=cc();T1=S+cn;corner(S,cn,T1);LP="b";const pv=new THREE.Group();pv.position.set(T1,0,0);pv.rotation.y=-Math.PI/2;G.add(pv);cur=pv;D=Math.max(D,leg(KL2,KU2,ccS(),$("cuy").value==="book"?cn:K.du));cur=G}
   return{T:T1,H:Math.max(...Hs),D};
 }
 const WO=["n","w","h","d"].map(id=>$(id).parentElement);
@@ -277,5 +302,6 @@ R.domElement.addEventListener("pointerup",e=>{if(!pd||Math.hypot(e.clientX-pd[0]
   const h=rc.intersectObject(G,true).filter(o=>o.object.isMesh)[0];
   if(h&&h.object.userData.key){const k=h.object.userData.key;OP[k]=!ST[k];build()}});
 $("hf").addEventListener("input",()=>{for(const k in OP)delete OP[k];build()});
-$("L1").onchange=()=>{setLen(KL,KU,+$("L1").value-cc());renderK();build()};$("L2").onchange=()=>{setLen(KL2,KU2,+$("L2").value-cc());renderK();build()};$("lay").addEventListener("change",()=>{renderK();setView("iso")});resize();renderK();setMode(false);setView("iso");
+$("L1").onchange=()=>{setLen(KL,KU,+$("L1").value-cc());renderK();build()};$("L2").onchange=()=>{setSide(+$("L2").value);renderK();build()};["cty","cuy"].forEach(id=>$(id).addEventListener("change",()=>{updLen();build()}));
+$("lay").addEventListener("change",()=>{renderK();setView("iso")});resize();renderK();setMode(false);setView("iso");
 </script></body></html>
