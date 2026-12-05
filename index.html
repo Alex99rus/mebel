@@ -34,7 +34,7 @@ button{padding:6px 10px;border:1px solid var(--ln);border-radius:6px;background:
 <label>Ширина рамки<input id="mw" type="number" value="70" step="5"></label>
 <label>Глубина фрез.<input id="md" type="number" value="6" step="1" min="1" max="12"></label>
 <label>Шаг пазов/решётки<input id="mp" type="number" value="60" step="10" min="20"></label>
-<div id="secs"></div><div id="kt" style="display:none"><label>Планировка<select id="lay"><option value="s">Прямая</option><option value="l">Угловая (Г)</option></select></label><label id="ctl">Нижний угол<select id="cty"><option value="carousel">Карусель (книжка)</option><option value="drawers">Ящики (Space Corner)</option><option value="blind">Слепой угол</option><option value="two">Две тумбы + фальшпанель</option></select></label><label id="cul">Верхний угол<select id="cuy"><option value="wide">Широкий шкаф</option><option value="book">Книжка (Г-образный)</option></select></label><b>Размеры кухни</b><label>Осн. стена<input id="L1" type="number" step="50"></label><label>Бок. стена<input id="L2" type="number" step="50"></label><label>Верх столешницы<input data-k="ct" type="number" value="850" step="10"></label><label>Толщина столеш.<input data-k="ctt" type="number" value="38" step="2"></label><label>Глубина нижних<input data-k="dl" type="number" value="620" step="10"></label><label>Глубина верхних<input data-k="du" type="number" value="320" step="10"></label><label>Низ верхних<input data-k="ub" type="number" value="1400" step="10"></label><label>Высота верхних<input data-k="uh" type="number" value="720" step="10"></label><label>Высота холод.<input data-k="fh" type="number" value="1850" step="10"></label><label>Потолок<input data-k="ce" type="number" value="2500" step="10"></label><label>Угол (размер)<input data-k="cn" type="number" value="900" step="50"></label><label>Фальшпанель, мм<input data-k="fp" type="number" value="40" step="5"></label><label>Угол дверей в углу, °<input data-k="ca" type="number" value="165" step="5" min="30" max="175"></label><div id="kl"></div><div id="ku"></div><div id="kl2"></div><div id="ku2"></div></div><div style="color:var(--mut);font-size:12px;margin-top:10px">Клик по фасаду на модели открывает или закрывает его.</div><div id="parts"></div></div>
+<div id="secs"></div><div id="kt" style="display:none"><label>Ручки<select id="gola"><option value="off">Нет</option><option value="on">Профиль Gola (без ручек)</option></select></label><label>Планировка<select id="lay"><option value="s">Прямая</option><option value="l">Угловая (Г)</option></select></label><label id="ctl">Нижний угол<select id="cty"><option value="carousel">Карусель (книжка)</option><option value="drawers">Ящики (Space Corner)</option><option value="blind">Слепой угол</option><option value="two">Две тумбы + фальшпанель</option></select></label><label id="cul">Верхний угол<select id="cuy"><option value="wide">Широкий шкаф</option><option value="book">Книжка (Г-образный)</option></select></label><b>Размеры кухни</b><label>Осн. стена<input id="L1" type="number" step="50"></label><label>Бок. стена<input id="L2" type="number" step="50"></label><label>Верх столешницы<input data-k="ct" type="number" value="850" step="10"></label><label>Толщина столеш.<input data-k="ctt" type="number" value="38" step="2"></label><label>Глубина нижних<input data-k="dl" type="number" value="620" step="10"></label><label>Глубина верхних<input data-k="du" type="number" value="320" step="10"></label><label>Низ верхних<input data-k="ub" type="number" value="1400" step="10"></label><label>Высота верхних<input data-k="uh" type="number" value="720" step="10"></label><label>Высота холод.<input data-k="fh" type="number" value="1850" step="10"></label><label>Потолок<input data-k="ce" type="number" value="2500" step="10"></label><label>Угол (размер)<input data-k="cn" type="number" value="900" step="50"></label><label>Фальшпанель, мм<input data-k="fp" type="number" value="40" step="5"></label><label>Угол дверей в углу, °<input data-k="ca" type="number" value="165" step="5" min="30" max="175"></label><div id="kl"></div><div id="ku"></div><div id="kl2"></div><div id="ku2"></div></div><div style="color:var(--mut);font-size:12px;margin-top:10px">Клик по фасаду на модели открывает или закрывает его.</div><div id="parts"></div></div>
 <div id="view"><div id="cv"></div>
 <div id="bar"><button data-v="iso">3D</button><button data-v="front">Спереди</button><button data-v="side">Сбоку</button><button data-v="top">Сверху</button><button id="bd">Размеры</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -220,7 +220,7 @@ const KL=[{ty:"fridge",w:600},{ty:"drawers",w:600},{ty:"sink",w:800},{ty:"drawer
 const KU=[{ty:"gap",w:600},{ty:"doors",w:600},{ty:"doors",w:800},{ty:"doors",w:600},{ty:"hood",w:600},{ty:"doors",w:600}];
 const KTL=[["doors","Шкаф с дверями"],["drawers","Шкаф с ящиками"],["drawersd","Ящики за дверью"],["sink","Мойка"],["hob","Плита"],["dw","Посудомойка встроенная"],["fridge","Холодильник"],["fridgeb","Холодильник встроенный"]];
 const KTU=[["doors","Шкаф с дверями"],["open","Открытые полки"],["hood","Вытяжка"],["hoodb","Вытяжка встроенная"],["gap","Пропуск"]];
-const K={ct:850,ctt:38,dl:620,du:320,ub:1400,uh:720,fh:1850,ce:2500,cn:900,fp:40,ca:165};
+const K={gh:36,ct:850,ctt:38,dl:620,du:320,ub:1400,uh:720,fh:1850,ce:2500,cn:900,fp:40,ca:165};
 const sum=a=>a.reduce((s,c)=>s+c.w,0);
 function fit(a,tg){const s=sum(a);if(!s)return;let acc=0;a.forEach((c,i)=>{c.w=i<a.length-1?Math.max(200,Math.round(c.w*tg/s/10)*10):Math.max(200,tg-acc);acc+=c.w})}
 function setLen(L,U,tg){const s=sum(L),su=sum(U);if(!s||!(tg>=400))return;fit(L,tg);if(su===s)fit(U,tg);else{const k=tg/s;U.forEach(c=>c.w=Math.max(200,Math.round(c.w*k/10)*10))}}
@@ -240,6 +240,7 @@ function renderK(){
   updLen();
 }
 function kitchen(P0,m1,m2,hide,open,p,t){let cur=G,LP="a";const P=(a,b,c,d,e,f,g,h,r)=>P0(a,b,c,d,e,f,g,h,r||cur);
+  const GH=$("gola").value==="on"?K.gh:0,mg=new THREE.MeshStandardMaterial({color:0x1c1c1e,metalness:.5,roughness:.45});
   const ms=new THREE.MeshStandardMaterial({color:0xc9ccd0,metalness:.7,roughness:.35}),mc=new THREE.MeshStandardMaterial({color:0x5b5650}),mf=new THREE.MeshStandardMaterial({color:0xe6e8ea,metalness:.3,roughness:.4}),mb=new THREE.MeshStandardMaterial({color:0x222222});
   const Hc=K.ct-K.ctt,cd=K.dl-60,Hs=[K.ub+K.uh];let D=620,x=0,TL=0;
   const carc=(x,y,w,hh,cp,ns)=>{P(x,y,0,t,hh,cp,m1,"Бок");P(x+w-t,y,0,t,hh,cp,m1,"Бок");P(x+t,y,0,w-2*t,t,cp,m1,"Низ");P(x+t,y+hh-t,0,w-2*t,t,cp,m1,"Верх");P(x+t,y+t,0,w-2*t,hh-2*t,4,m1,"Задняя стенка");for(let j=1;j<=ns;j++)P(x+t,y+t+(hh-2*t)*j/(ns+1)-t/2,10,w-2*t,t,cp-30,m1,"Полка")};
@@ -247,7 +248,7 @@ function kitchen(P0,m1,m2,hide,open,p,t){let cur=G,LP="a";const P=(a,b,c,d,e,f,g
     if(!isO(CK,open)){P(dx,y,cp,w2,hh,18,m2,"Фасад");continue}
     const hx=left?dx:dx+w2,pv=new THREE.Group();pv.position.set(hx,0,cp);pv.rotation.y=left?-ang:ang;cur.add(pv);P(dx-hx,y,0,w2,hh,18,m2,"Фасад",pv)}};
   let nf=false,dd=null;const drw=(x,w,fy,fh)=>{const pz=isO(CK,dd?isO(dd,open):open)?300:0,iw=w-2*t,ix=x+t;
-    if(!hide&&!nf)P(x+1.5,fy+1.5,cd+pz,w-3,fh-3,18,m2,"Фасад ящика");
+    if(!hide&&!nf){P(x+1.5,fy+1.5,cd+pz,w-3,fh-3-GH,18,m2,"Фасад ящика");if(GH)P(x+1.5,fy+fh-1.5-GH,cd+pz-6,w-3,GH,24,mg,"Профиль Gola")}
     P(ix+13,fy+15,40+pz,iw-26,16,cd-80,m1,"Дно ящика");P(ix+13,fy+15,40+pz,16,fh-50,cd-80,m1,"Бок ящика");P(ix+iw-29,fy+15,40+pz,16,fh-50,cd-80,m1,"Бок ящика");P(ix+29,fy+15,cd-56+pz,iw-58,fh-50,16,m1,"Задник ящика")};
   const leg=(L,U,x0,u0)=>{let x=x0;for(const [mi,c] of L.entries()){const w=c.w,kk=LP+"l"+mi;MC=c.ml||"def";
     if(c.ty==="fridge"){P(x,0,0,w,K.fh,650,mf,"Холодильник");D=Math.max(D,650);Hs.push(K.fh)}
@@ -256,15 +257,15 @@ function kitchen(P0,m1,m2,hide,open,p,t){let cur=G,LP="a";const P=(a,b,c,d,e,f,g
       if(!hide){const hh=ih-4;if(!op)P(x+1.5,p+2,cd,w-3,hh,18,m2,"Фасад");else{const pv=new THREE.Group();pv.position.set(x+1.5,p+2,cd);pv.rotation.x=1.45;cur.add(pv);P(0,0,0,w-3,hh,18,m2,"Фасад",pv)}}}
     else{const ih=Hc-p;carc(x,p,w,ih,cd,c.ty==="doors"?1:0);
       if(p>0)P(x,0,cd-60,w,p,16,m2,"Цоколь");
-      if(c.ty==="drawers"||c.ty==="hob"||c.ty==="drawersd"){const bd=c.ty==="drawersd",nn=c.ty==="hob"?2:3,fh=ih/nn;nf=bd;dd=bd?kk+"d":null;for(let j=0;j<nn;j++){CK=kk+"r"+j;drw(x,w,p+j*fh,fh)}nf=false;dd=null;if(bd&&!hide){CK=kk+"d";doors(x,p+2,w,ih-4,cd)}}
-      else if(!hide){CK=kk+"d";doors(x,p+2,w,ih-4,cd)}
+      if(c.ty==="drawers"||c.ty==="hob"||c.ty==="drawersd"){const bd=c.ty==="drawersd",nn=c.ty==="hob"?2:3,fh=ih/nn;nf=bd;dd=bd?kk+"d":null;for(let j=0;j<nn;j++){CK=kk+"r"+j;drw(x,w,p+j*fh,fh)}nf=false;dd=null;if(bd&&!hide){CK=kk+"d";doors(x,p+2,w,ih-4-GH,cd);if(GH)P(x+1.5,Hc-2-GH,cd-6,w-3,GH+2,24,mg,"Профиль Gola")}}
+      else if(!hide){CK=kk+"d";doors(x,p+2,w,ih-4-GH,cd);if(GH)P(x+1.5,Hc-2-GH,cd-6,w-3,GH+2,24,mg,"Профиль Gola")}
       P(x,Hc,0,w,K.ctt,K.dl,mc,"Столешница");
       if(c.ty==="sink"){const sw=Math.min(w-100,600);P(x+(w-sw)/2,K.ct,120,sw,6,420,ms,"Мойка")}
       if(c.ty==="hob"){const hw=Math.min(w-40,580);P(x+(w-hw)/2,K.ct,60,hw,6,500,mb,"Варочная панель")}}
     x+=w}
   const TL=x;x=u0;
   for(const [mi,c] of U.entries()){const w=c.w,kk=LP+"u"+mi;MC=c.ml||"def";
-    if(c.ty==="doors"){carc(x,K.ub,w,K.uh,K.du-18,1);if(!hide){CK=kk+"d";doors(x,K.ub+2,w,K.uh-4,K.du-18)}}
+    if(c.ty==="doors"){carc(x,K.ub,w,K.uh,K.du-18,1);if(!hide){CK=kk+"d";doors(x,K.ub+2+GH,w,K.uh-4-GH,K.du-18);if(GH)P(x+1.5,K.ub,K.du-18-6,w-3,GH+2,24,mg,"Профиль Gola")}}
     else if(c.ty==="open")carc(x,K.ub,w,K.uh,K.du-18,2);
     else if(c.ty==="hoodb"){carc(x,K.ub,w,K.uh,K.du-18,0);const bw=w-2*t-30,yt=K.ub+K.uh;P(x+t+15,K.ub+t+16,20,bw,110,250,ms,"Встроенная вытяжка");P(x+t+15,K.ub+t,isO(kk+"d",open)?250:60,bw,14,200,ms,"Выдвижная панель");P(x+w/2-75,yt,60,150,Math.max(50,K.ce-yt),150,ms,"Воздуховод");Hs.push(K.ce);if(!hide){CK=kk+"d";doors(x,K.ub+2,w,K.uh-4,K.du-18)}}
     else if(c.ty==="hood"){P(x,K.ub+50,0,w,120,450,ms,"Вытяжка");P(x+w/2-110,K.ub+170,0,220,Math.max(50,K.ce-K.ub-170),250,ms,"Короб вытяжки");Hs.push(K.ce)}
