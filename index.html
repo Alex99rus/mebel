@@ -54,7 +54,9 @@ const RALS="1000:BEBD7F,1001:C2B078,1002:C6A664,1003:E5BE01,1004:CDA434,1005:A98
 RALS.split(",").forEach(e=>{const[c,h]=e.split(":");COL["RAL "+c]=parseInt(h,16);(RH[c[0]]=RH[c[0]]||[]).push("RAL "+c)});
 function fillSel(id){const el=$(id),b=Object.keys(COL).filter(k=>k.indexOf("RAL")!==0);const g0=document.createElement("optgroup");g0.label="Декоры";b.forEach(k=>g0.appendChild(new Option(k,k)));el.appendChild(g0);
   for(const d in RG){const g=document.createElement("optgroup");g.label=RG[d];RH[d].forEach(k=>g.appendChild(new Option(k,k)));el.appendChild(g)}}
-function paintSel(){for(const id of["c1","c2"]){const v=COL[$(id).value];$(id).style.borderLeft="10px solid #"+(v===undefined?"ccc":v.toString(16).padStart(6,"0"))}}
+const INSC={glass:"b9cfda",gbr:"8a6a4a",ggr:"3d4349",ggn:"6f9a86",frost:"e8eef0",mir:"aebcc4",mbr:"9c7d5f",mgr:"5d666c",lw:"f4f4f2",lb:"151517",lg:"8b8f93"};
+function paintSel(){const bl=(id,hex)=>{$(id).style.borderLeft="10px solid #"+hex};bl("pcl",$("pcl").value);{const v=$("pi").value,c=v==="mdf"?COL[$("c2").value]:null;bl("pi",v==="mdf"?(c===undefined?"ccc":c.toString(16).padStart(6,"0")):INSC[v]||"ccc")}
+  for(const id of["c1","c2"]){const v=COL[$(id).value];$(id).style.borderLeft="10px solid #"+(v===undefined?"ccc":v.toString(16).padStart(6,"0"))}}
 for(const id of["c1","c2"])fillSel(id);
 MLO.slice(1).forEach(([v,t])=>$("ml").add(new Option(t,v)));
 if(!FEAT_MILL)["ml","mw","md","mp"].forEach(id=>$(id).parentElement.style.display="none");
