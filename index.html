@@ -34,6 +34,9 @@ button{padding:6px 10px;border:1px solid var(--ln);border-radius:6px;background:
 <label>Ширина рамки<input id="mw" type="number" value="70" step="5"></label>
 <label>Глубина фрез.<input id="md" type="number" value="6" step="1" min="1" max="12"></label>
 <label>Шаг пазов/решётки<input id="mp" type="number" value="60" step="10" min="20"></label>
+<label>Ширина алюм. профиля<input id="pw" type="number" value="20" step="1" min="8" max="80"></label>
+<label>Вставка в профиль<select id="pi"><option value="mdf">МДФ</option><option value="glass">Стекло</option></select></label>
+<label>Цвет профиля<select id="pcl"><option value="1c1c1e">Чёрный (анод)</option><option value="c9ccd0">Алюминий</option><option value="4a4d52">Графит</option><option value="b08d57">Золото брашир.</option></select></label>
 <div id="secs"></div><div id="kt" style="display:none"><label>Ручки<select id="gola"><option value="off">Нет</option><option value="on">Профиль Gola (без ручек)</option></select></label><label>Планировка<select id="lay"><option value="s">Прямая</option><option value="l">Угловая (Г)</option></select></label><label id="ctl">Нижний угол<select id="cty"><option value="carousel">Карусель (книжка)</option><option value="drawers">Ящики (Space Corner)</option><option value="blind">Слепой угол</option><option value="two">Две тумбы + фальшпанель</option></select></label><label id="cul">Верхний угол<select id="cuy"><option value="wide">Широкий шкаф</option><option value="book">Книжка (Г-образный)</option></select></label><b>Размеры кухни</b><label>Осн. стена<input id="L1" type="number" step="50"></label><label>Бок. стена<input id="L2" type="number" step="50"></label><label>Верх столешницы<input data-k="ct" type="number" value="850" step="10"></label><label>Толщина столеш.<input data-k="ctt" type="number" value="38" step="2"></label><label>Глубина нижних<input data-k="dl" type="number" value="620" step="10"></label><label>Глубина верхних<input data-k="du" type="number" value="320" step="10"></label><label>Низ верхних<input data-k="ub" type="number" value="1400" step="10"></label><label>Высота верхних<input data-k="uh" type="number" value="720" step="10"></label><label>Высота холод.<input data-k="fh" type="number" value="1850" step="10"></label><label>Потолок<input data-k="ce" type="number" value="2500" step="10"></label><label>Угол (размер)<input data-k="cn" type="number" value="900" step="50"></label><label>Фальшпанель, мм<input data-k="fp" type="number" value="40" step="5"></label><label>Угол дверей в углу, °<input data-k="ca" type="number" value="165" step="5" min="30" max="175"></label><div id="kl"></div><div id="ku"></div><div id="kl2"></div><div id="ku2"></div></div><div style="color:var(--mut);font-size:12px;margin-top:10px">Клик по фасаду на модели открывает или закрывает его.</div><div id="parts"></div></div>
 <div id="view"><div id="cv"></div>
 <div id="bar"><button data-v="iso">3D</button><button data-v="front">Спереди</button><button data-v="side">Сбоку</button><button data-v="top">Сверху</button><button id="bd">Размеры</button><button id="pdf">PDF</button></div></div>
@@ -42,7 +45,7 @@ button{padding:6px 10px;border:1px solid var(--ln);border-radius:6px;background:
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 const FEAT_MILL=true;
-const MLO=[["def","По проекту"],["none","Гладкий"],["classic","Классика (филёнка)"],["flute","Радиусные пазы"]];
+const MLO=[["def","По проекту"],["none","Гладкий"],["classic","Классика (филёнка)"],["flute","Радиусные пазы"],["alu","Рамочный алюм. профиль"]];
 
 const $=id=>document.getElementById(id);
 const COL={"Белый":0xf4f4f2,"Дуб":0xc9a46c,"Орех":0x6b4a33,"Графит":0x3a3d42,"Серый":0xa9adb0,"Зелёный":0x5f7a63};
@@ -89,11 +92,17 @@ function millFront(par,x,y,z,sx,sy,sz,m,t,key){
   if(sx<150||sy<150)return false;
   const d=Math.max(1,Math.min(MIL.dp,sz-4)),fw=Math.max(15,Math.min(MIL.fw,Math.min(sx,sy)/4)),gw=6;
   const lm=new THREE.LineBasicMaterial({color:0x000000,opacity:.35,transparent:true});
-  const add=(g,px,py,pz)=>{const me=new THREE.Mesh(g,m);me.position.set(px,py,pz);me.userData.key=key;par.add(me);const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,30),lm);e.position.copy(me.position);par.add(e)};
-  const box=(ox,oy,oz,w,h,dd)=>add(new THREE.BoxGeometry(w,h,dd),x+ox+w/2,y+oy+h/2,z+oz+dd/2);
+  const add=(g,px,py,pz,mm)=>{const me=new THREE.Mesh(g,mm||m);me.position.set(px,py,pz);me.userData.key=key;par.add(me);const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,30),lm);e.position.copy(me.position);par.add(e)};
+  const box=(ox,oy,oz,w,h,dd,mm)=>add(new THREE.BoxGeometry(w,h,dd),x+ox+w/2,y+oy+h/2,z+oz+dd/2,mm);
   const cnt=(L,p)=>Math.min(40,Math.max(2,Math.round((L+gw)/p)));
   let len=0;
-  if(t==="frame"||t==="arch"){
+  if(t==="alu"){
+    const pw=Math.max(8,Math.min(MIL.pw,Math.min(sx,sy)/4)),pm=new THREE.MeshStandardMaterial({color:MIL.pc,metalness:.6,roughness:.4});
+    box(0,0,0,sx,pw,sz,pm);box(0,sy-pw,0,sx,pw,sz,pm);box(0,pw,0,pw,sy-2*pw,sz,pm);box(sx-pw,pw,0,pw,sy-2*pw,sz,pm);
+    const im=MIL.pi==="glass"?new THREE.MeshStandardMaterial({color:0x9fb7c4,transparent:true,opacity:.4,roughness:.1,metalness:.1}):m;
+    box(pw-4,pw-4,sz-11,sx-2*pw+8,sy-2*pw+8,4,im);
+    len=2*(sx+sy)
+  }else if(t==="frame"||t==="arch"){
     box(0,0,0,sx,sy,sz-d);
     const sh=new THREE.Shape(),ho=new THREE.Path(),iw=sx-2*fw,ih=sy-2*fw;
     sh.moveTo(0,0);sh.lineTo(sx,0);sh.lineTo(sx,sy);sh.lineTo(0,sy);sh.lineTo(0,0);
@@ -138,7 +147,7 @@ function millFront(par,x,y,z,sx,sy,sz,m,t,key){
   }else return false;
   AR.m+=len;AR.n++;return true;
 }
-function build(){paintSel();MIL={def:$("ml").value,fw:+$("mw").value||70,dp:+$("md").value||6,pt:+$("mp").value||60};MC="def";
+function build(){paintSel();MIL={def:$("ml").value,fw:+$("mw").value||70,dp:+$("md").value||6,pt:+$("mp").value||60,pw:+$("pw").value||20,pi:$("pi").value,pc:parseInt($("pcl").value,16)};MC="def";
   if(G){S.remove(G);G.traverse(o=>{o.geometry&&o.geometry.dispose()})}
   labels.forEach(l=>l.el.remove());labels=[];AR={c:0,f:0,h:0,m:0,n:0};
   G=new THREE.Group();G.scale.setScalar(.001);S.add(G);
